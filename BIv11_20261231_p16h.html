@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel de Guerra — Quinta, 31 de Dezembro de 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --gran-verde-escuro: #1e4d2b;
+  --gran-verde-medio: #2d6a3f;
+  --gran-verde-claro: #3f8654;
+  --gran-verde-suave: #7fb07d;
+  --gran-verde-fundo: #e7f0e9;
+  --gran-bege: #e8e3d4;
+  --gran-creme: #f0e4c0;
+  --gran-dourado: #c9a227;
+  --gran-tijolo: #b8362f;
+  --gran-cinza: #4a5248;
+  --gran-cinza-claro: #8b8f86;
+  --gran-quase-preto: #1a1f1a;
+  --sem-verde: #16a34a;
+  --sem-verde-bg: #dcfce7;
+  --sem-amarelo: #d97706;
+  --sem-amarelo-bg: #fef3c7;
+  --sem-vermelho: #dc2626;
+  --sem-vermelho-bg: #fee2e2;
+  --tag-fixo: #1e4d2b;
+  --tag-dow:  #b48a00;
+  --tag-asc:  #0e6e8a;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { font-size: 16px; }
+body { font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        background: var(--gran-verde-fundo); color: var(--gran-quase-preto);
+        line-height: 1.5; padding-bottom: 32px; }
+.num { font-family: 'JetBrains Mono', monospace; font-feature-settings: 'tnum'; }
+.bg-green { background: linear-gradient(135deg, #15803d, #22c55e); color: white; }
+.bg-yellow { background: linear-gradient(135deg, #b45309, #f59e0b); color: white; }
+.bg-red { background: linear-gradient(135deg, #991b1b, #dc2626); color: white; }
+.bg-gray { background: linear-gradient(135deg, var(--gran-cinza), var(--gran-cinza-claro)); color: white; }
+.text-green { color: var(--sem-verde); }
+.text-yellow { color: var(--sem-amarelo); }
+.text-red { color: var(--sem-vermelho); }
+
+.header { background: var(--gran-verde-escuro); color: white; padding: 18px 24px;
+            position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 12px rgba(30,77,43,0.25); }
+.header-content { max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between;
+                    align-items: center; gap: 16px; flex-wrap: wrap; }
+.header h1 { font-size: 1.2rem; font-weight: 900; letter-spacing: 1.5px; color: white; }
+.header h1 .accent { color: var(--gran-dourado); }
+.header .data { font-size: 0.9rem; opacity: 0.9; }
+.header .hora-corte { font-size: 0.75rem; background: rgba(255,255,255,0.15); padding: 4px 10px;
+                        border-radius: 4px; font-weight: 600; letter-spacing: 0.5px; }
+
+.container { max-width: 1280px; margin: 0 auto; padding: 0; }
+
+.hero { padding: 36px 24px; text-align: center; position: relative; overflow: hidden; }
+.hero::before { content: ""; position: absolute; top: -50%; right: -20%; width: 250px; height: 250px;
+                  background: radial-gradient(circle, rgba(255,255,255,0.15), transparent); border-radius: 50%; }
+.hero .label { font-size: 0.85rem; opacity: 0.9; text-transform: uppercase; letter-spacing: 2px;
+                 margin-bottom: 8px; font-weight: 700; }
+.hero .venda-grande { font-size: 3.5rem; font-weight: 900; line-height: 1; margin-bottom: 8px;
+                         font-family: 'JetBrains Mono', monospace; }
+.hero .meta-line { font-size: 1rem; opacity: 0.95; margin-bottom: 16px; }
+.hero .delta { font-size: 1.2rem; font-weight: 700; margin-top: 8px; }
+.hero .msg { background: rgba(0,0,0,0.25); padding: 12px 20px; border-radius: 12px;
+              font-size: 1rem; font-weight: 700; margin: 16px auto 0; max-width: 600px;
+              backdrop-filter: blur(8px); }
+
+.progress-section { background: white; padding: 20px 24px; border-bottom: 2px solid var(--gran-bege); }
+.progress-info { display: flex; justify-content: space-between; align-items: baseline;
+                   margin-bottom: 8px; flex-wrap: wrap; gap: 8px; }
+.progress-label { font-size: 1rem; font-weight: 800; color: var(--gran-verde-escuro); }
+.progress-sub { font-size: 0.85rem; color: var(--gran-cinza); font-weight: 700; }
+.progress-bar-wrap { height: 14px; background: var(--gran-bege); border-radius: 8px; overflow: hidden;
+                       position: relative; }
+.progress-bar { height: 100%; border-radius: 8px; transition: width 0.8s ease;
+                  background-image: linear-gradient(45deg, rgba(255,255,255,0.2) 25%, transparent 25%,
+                                                          transparent 50%, rgba(255,255,255,0.2) 50%,
+                                                          rgba(255,255,255,0.2) 75%, transparent 75%);
+                  background-size: 28px 28px; }
+.progress-bar-green { background-color: var(--sem-verde); }
+.progress-bar-yellow { background-color: var(--sem-amarelo); }
+.progress-bar-red { background-color: var(--sem-vermelho); }
+.progress-marks { display: flex; justify-content: space-between; margin-top: 8px;
+                    font-size: 0.75rem; color: var(--gran-cinza-claro); }
+
+.insight-box { background: var(--gran-creme); border-left: 5px solid var(--gran-dourado);
+                 padding: 14px 18px; margin: 16px; border-radius: 8px;
+                 font-size: 0.95rem; line-height: 1.6; color: var(--gran-quase-preto); }
+.insight-box strong { font-weight: 800; color: var(--gran-verde-escuro); }
+
+.quick-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 16px; }
+.quick-stat { background: white; border-radius: 12px; padding: 18px;
+                border: 1px solid var(--gran-bege); }
+.quick-stat .label { font-size: 0.7rem; text-transform: uppercase; color: var(--gran-cinza);
+                       letter-spacing: 1.5px; font-weight: 700; margin-bottom: 8px; }
+.quick-stat .valor { font-size: 1.5rem; font-weight: 900; line-height: 1; color: var(--gran-verde-escuro);
+                      font-family: 'JetBrains Mono', monospace; }
+.quick-stat .sub { font-size: 0.8rem; color: var(--gran-cinza); margin-top: 6px; font-weight: 600; }
+
+.section { background: white; padding: 22px 24px; margin: 16px;
+            border-radius: 16px; border: 1px solid var(--gran-bege); }
+.section-title { font-size: 1.15rem; font-weight: 800; margin-bottom: 18px;
+                   color: var(--gran-verde-escuro); display: flex; align-items: center; gap: 10px; }
+.section-sub { font-size: 0.82rem; color: var(--gran-cinza); font-weight: 600;
+                margin-top: -10px; margin-bottom: 16px; }
+
+.chart-wrap { position: relative; height: 280px; }
+.chart-legend { display: flex; gap: 18px; justify-content: center; margin-top: 12px; font-size: 0.85rem;
+                  color: var(--gran-cinza); font-weight: 600; }
+.chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.chart-legend .dot { width: 12px; height: 12px; border-radius: 50%; }
+
+.kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.kpi-card { padding: 16px; border-radius: 12px; text-align: center; color: white; }
+.kpi-icon { font-size: 1.7rem; margin-bottom: 6px; }
+.kpi-titulo { font-size: 0.75rem; text-transform: uppercase; opacity: 0.95; letter-spacing: 1px; font-weight: 800; }
+.kpi-real { font-size: 1.6rem; font-weight: 900; line-height: 1.1; margin-top: 6px;
+              font-family: 'JetBrains Mono', monospace; }
+.kpi-alvo { font-size: 0.7rem; opacity: 0.85; margin-top: 2px; font-weight: 600; }
+.kpi-pct { font-size: 1.1rem; font-weight: 800; margin-top: 8px;
+            background: rgba(0,0,0,0.25); padding: 3px 10px; border-radius: 6px; display: inline-block; }
+.kpi-pct.kpi-info { background: rgba(255,255,255,0.25); }
+.kpi-green { background: linear-gradient(135deg, #15803d, #22c55e); }
+.kpi-yellow { background: linear-gradient(135deg, #b45309, #f59e0b); }
+.kpi-red { background: linear-gradient(135deg, #991b1b, #dc2626); }
+.kpi-gray, .kpi-neutral { background: linear-gradient(135deg, var(--gran-cinza), var(--gran-cinza-claro)); }
+
+.dept-row { display: grid; grid-template-columns: 1fr 80px; gap: 14px; align-items: center;
+              padding: 14px 0; border-bottom: 1px solid var(--gran-verde-fundo); }
+.dept-row:last-child { border-bottom: none; }
+.dept-info { grid-column: 1; }
+.dept-name { font-size: 0.95rem; font-weight: 700; color: var(--gran-quase-preto); margin-bottom: 4px; }
+.dept-vals { font-size: 0.95rem; font-weight: 700; font-family: 'JetBrains Mono', monospace;
+              margin-bottom: 6px; color: var(--gran-cinza); }
+.dept-vals .muted { color: var(--gran-cinza-claro); font-weight: 500; font-size: 0.85rem; }
+.dept-bar-wrap { height: 8px; background: var(--gran-bege); border-radius: 4px; overflow: hidden; }
+.dept-bar { height: 100%; border-radius: 4px; transition: width 0.6s; }
+.dept-bar-green { background: linear-gradient(90deg, #15803d, #22c55e); }
+.dept-bar-yellow { background: linear-gradient(90deg, #b45309, #f59e0b); }
+.dept-bar-red { background: linear-gradient(90deg, #991b1b, #dc2626); }
+.dept-bar-gray { background: var(--gran-cinza-claro); }
+.dept-pct { grid-column: 2; font-size: 1.1rem; font-weight: 800; text-align: right;
+              padding: 8px 12px; border-radius: 8px; align-self: center;
+              font-family: 'JetBrains Mono', monospace; }
+.dept-pct-green { background: var(--sem-verde-bg); color: var(--sem-verde); }
+.dept-pct-yellow { background: var(--sem-amarelo-bg); color: var(--sem-amarelo); }
+.dept-pct-red { background: var(--sem-vermelho-bg); color: var(--sem-vermelho); }
+.dept-pct-gray { background: var(--gran-bege); color: var(--gran-cinza); }
+
+/* ÂNCORAS V5 — base do v9 + ajustes (tags F/D/A + alvo agora/dia) */
+.ancora-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.ancora-card { padding: 14px 14px 12px; border-radius: 12px; border: 2px solid; position: relative;
+                 background: white; }
+.ancora-green { border-color: var(--sem-verde); background: var(--sem-verde-bg); }
+.ancora-yellow { border-color: var(--sem-amarelo); background: var(--sem-amarelo-bg); }
+.ancora-red { border-color: var(--sem-vermelho); background: var(--sem-vermelho-bg); }
+.ancora-gray { border-color: var(--gran-cinza-claro); background: white; }
+.ancora-pct { position: absolute; top: 10px; right: 12px; font-size: 1.05rem; font-weight: 800;
+                padding: 5px 12px; border-radius: 8px; background: white;
+                font-family: 'JetBrains Mono', monospace; }
+.ancora-green .ancora-pct { color: var(--sem-verde); border: 2px solid var(--sem-verde); }
+.ancora-yellow .ancora-pct { color: var(--sem-amarelo); border: 2px solid var(--sem-amarelo); }
+.ancora-red .ancora-pct { color: var(--sem-vermelho); border: 2px solid var(--sem-vermelho); }
+.ancora-gray .ancora-pct { color: var(--gran-cinza); border: 2px solid var(--gran-cinza-claro); }
+.ancora-desc { font-size: 1rem; font-weight: 800; color: var(--gran-quase-preto);
+                 line-height: 1.25; min-height: 2.4em; padding-right: 60px; margin-bottom: 4px; }
+.ancora-cod-line { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.ancora-cod { font-size: 0.68rem; font-weight: 700; color: var(--gran-cinza-claro);
+                letter-spacing: 0.3px; font-family: 'JetBrains Mono', monospace; }
+.tag { display: inline-flex; align-items: center; justify-content: center;
+        width: 18px; height: 18px; border-radius: 4px;
+        font-size: 0.62rem; font-weight: 800; color: white; }
+.tag-F { background: var(--tag-fixo); }
+.tag-D { background: var(--tag-dow); }
+.tag-A { background: var(--tag-asc); }
+.ancora-numbers { margin-top: 6px; padding-top: 8px; border-top: 1px solid rgba(0,0,0,0.08); }
+.ancora-real { font-size: 1.4rem; font-weight: 900; line-height: 1;
+                 font-family: 'JetBrains Mono', monospace; color: var(--gran-quase-preto); }
+.ancora-unid { font-size: 0.7rem; font-weight: 700; color: var(--gran-cinza); }
+.ancora-alvo { font-size: 0.75rem; color: var(--gran-cinza); margin-top: 2px; font-weight: 600; }
+.ancora-alvo .agora { font-weight: 700; color: var(--gran-cinza); }
+.ancora-alvo .dia { font-weight: 800; color: var(--gran-verde-escuro);
+                      background: var(--gran-creme); padding: 1px 6px; border-radius: 4px;
+                      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;
+                      margin-left: 4px; }
+.ancora-delta { margin-top: 8px; font-size: 0.8rem; font-weight: 800;
+                  padding: 4px 8px; border-radius: 6px; display: inline-block;
+                  font-family: 'JetBrains Mono', monospace; }
+.ancora-delta-green { background: rgba(22,163,74,0.15); color: #15803d; }
+.ancora-delta-red { background: rgba(220,38,38,0.12); color: #991b1b; }
+
+/* DESTAQUES SEM VENDA v5 — linguagem 'agora · dia' igual âncoras v5 */
+.destaques-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.destaque-card { background: var(--sem-vermelho-bg); border: 2px solid #fca5a5;
+                   border-radius: 10px; padding: 14px 14px 12px; }
+.destaque-status { font-size: 0.7rem; font-weight: 800; color: var(--sem-vermelho);
+                     letter-spacing: 1px; margin-bottom: 6px; }
+.destaque-desc { font-size: 1rem; font-weight: 800; color: var(--gran-quase-preto);
+                   line-height: 1.25; min-height: 2.5em; margin-bottom: 4px; }
+.destaque-cod { font-size: 0.68rem; font-weight: 700; color: var(--gran-cinza-claro);
+                  letter-spacing: 0.3px; font-family: 'JetBrains Mono', monospace; margin-bottom: 8px; }
+.destaque-numbers { margin-top: 6px; padding-top: 8px; border-top: 1px solid rgba(220,38,38,0.2); }
+.destaque-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.destaque-agora { font-size: 1.1rem; font-weight: 900;
+                    font-family: 'JetBrains Mono', monospace; color: var(--sem-vermelho); }
+.destaque-unid { font-size: 0.7rem; font-weight: 700; color: var(--gran-cinza); }
+.destaque-dia { font-weight: 800; color: var(--gran-verde-escuro);
+                  background: var(--gran-creme); padding: 2px 8px; border-radius: 4px;
+                  font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; }
+.destaque-delta { margin-top: 8px; font-size: 0.8rem; font-weight: 800;
+                    padding: 4px 8px; border-radius: 6px; display: inline-block;
+                    font-family: 'JetBrains Mono', monospace;
+                    background: rgba(220,38,38,0.12); color: #991b1b; }
+
+.info-stripe { background: var(--gran-creme); padding: 12px 24px; font-size: 0.9rem;
+                 color: var(--gran-quase-preto); text-align: center; font-weight: 700;
+                 border-bottom: 2px solid var(--gran-dourado); }
+
+/* v11 — Ritmo intra-dia header com dropdown */
+.ritmo-header { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+                  margin-bottom: 18px; flex-wrap: wrap; }
+.ritmo-header .section-title { margin-bottom: 0; }
+.ritmo-select { font-family: inherit; font-size: 0.9rem; font-weight: 700;
+                  padding: 8px 14px; border: 2px solid var(--gran-verde-medio); border-radius: 8px;
+                  background: white; color: var(--gran-verde-escuro); cursor: pointer;
+                  -webkit-appearance: none; appearance: none;
+                  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path fill='%231e4d2b' d='M6 8L0 0h12z'/></svg>");
+                  background-repeat: no-repeat; background-position: right 10px center;
+                  padding-right: 30px; }
+.ritmo-select:focus { outline: none; border-color: var(--gran-dourado); }
+
+/* v11 — Tornados (Top10 Campeões + Top10 Perdedores) */
+.tornado-aviso { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e;
+  font-size: 0.8rem; font-weight: 600; line-height: 1.4; padding: 9px 12px;
+  border-radius: 8px; margin: 8px 0 16px; }
+.tornado-filtro { display: flex; align-items: center; gap: 10px; margin: 4px 0 18px; flex-wrap: wrap; }
+.tornado-filtro label { font-size: 0.85rem; font-weight: 700; color: var(--gran-cinza); }
+.tornado-filtro .ritmo-select { flex: 1; min-width: 180px; max-width: 320px; }
+.tornado-grid { display: grid; grid-template-columns: 1fr; gap: 24px; }
+.tornado-side { }
+.tornado-title { font-size: 0.95rem; font-weight: 800; margin-bottom: 12px;
+                   padding: 8px 12px; border-radius: 8px; display: inline-block; }
+.tornado-title-win { background: var(--sem-verde-bg); color: #15803d; }
+.tornado-title-loss { background: var(--sem-vermelho-bg); color: var(--sem-vermelho); }
+.tornado-row { display: grid; grid-template-columns: 1fr; gap: 4px;
+                 padding: 10px 0; border-bottom: 1px solid var(--gran-verde-fundo); }
+.tornado-row:last-child { border-bottom: none; }
+.tornado-desc { font-size: 0.92rem; font-weight: 700; color: var(--gran-quase-preto);
+                  line-height: 1.2; }
+.tornado-cod { font-size: 0.68rem; font-weight: 700; color: var(--gran-cinza-claro);
+                 letter-spacing: 0.3px; font-family: 'JetBrains Mono', monospace; }
+.tornado-bar-wrap { height: 6px; background: var(--gran-bege); border-radius: 3px;
+                      overflow: hidden; margin: 4px 0 2px; }
+.tornado-bar { height: 100%; border-radius: 3px; transition: width 0.6s; }
+.tornado-bar-green { background: linear-gradient(90deg, #15803d, #22c55e); }
+.tornado-bar-red { background: linear-gradient(90deg, #991b1b, #dc2626); }
+.tornado-vals { display: flex; gap: 10px; font-size: 0.78rem; font-weight: 600;
+                  color: var(--gran-cinza); font-family: 'JetBrains Mono', monospace; flex-wrap: wrap; }
+.tornado-hoje { color: var(--gran-quase-preto); font-weight: 800; }
+.tornado-base { color: var(--gran-cinza-claro); }
+.tornado-delta { font-size: 0.92rem; font-weight: 900;
+                   font-family: 'JetBrains Mono', monospace;
+                   padding: 2px 8px; border-radius: 6px; display: inline-block;
+                   align-self: start; margin-top: 2px; }
+.tornado-delta-green { background: rgba(22,163,74,0.15); color: #15803d; }
+.tornado-delta-red { background: rgba(220,38,38,0.12); color: #991b1b; }
+.tornado-empty { font-size: 0.85rem; color: var(--gran-cinza-claro); font-style: italic;
+                   padding: 12px 0; }
+
+.share-btn { width: 100%; padding: 16px; background: #25d366; color: white; border: none;
+              border-radius: 12px; font-size: 1.05rem; font-weight: 800; cursor: pointer;
+              box-shadow: 0 4px 14px rgba(37, 211, 102, 0.3); transition: transform 0.1s;
+              font-family: inherit; }
+.share-btn:active { transform: scale(0.98); }
+
+.footer { text-align: center; padding: 20px; font-size: 0.75rem; color: var(--gran-cinza-claro); }
+
+@media (min-width: 768px) {
+  .quick-stats { grid-template-columns: repeat(2, 1fr); }
+  .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+  .ancora-grid { grid-template-columns: repeat(3, 1fr); }
+  .destaques-grid { grid-template-columns: repeat(3, 1fr); }
+  .tornado-grid { grid-template-columns: 1fr 1fr; gap: 28px; }
+  .hero .venda-grande { font-size: 4rem; }
+}
+
+@media (min-width: 1280px) {
+  .container { padding: 0 16px; }
+  .ancora-grid { grid-template-columns: repeat(5, 1fr); }
+  .destaques-grid { grid-template-columns: repeat(4, 1fr); }
+  .hero { padding: 48px 32px; }
+  .hero .venda-grande { font-size: 5rem; }
+}
+
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-content">
+    <h1>🎯 PAINEL DE GUERRA <span class="accent">GRAN</span></h1>
+    <div>
+      <div class="data">Quinta, 31 de Dezembro de 2026</div>
+    </div>
+    <div class="hora-corte">PARCIAL ATÉ 15:00</div>
+  </div>
+</header>
+
+<div class="container">
+
+
+
+<section class="hero bg-green">
+  <div class="label">VENDA REAL ATÉ AGORA</div>
+  <div class="venda-grande">R$ 17.036</div>
+  <div class="meta-line">de R$ 9.390 esperado pra esta hora</div>
+  <div class="delta">🚀 R$ 7.647 acima do alvo</div>
+  <div class="msg">EQUIPE NOTA 10! Vamos manter!</div>
+</section>
+
+<section class="progress-section">
+  <div class="progress-info">
+    <span class="progress-label">🎯 faltam R$ 719</span>
+    <span class="progress-sub">de R$ 17.755</span>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar progress-bar-green" style="width:96.0%"></div>
+  </div>
+  <div class="progress-marks">
+    <span>R$ 0</span><span>R$ 17.755</span>
+  </div>
+</section>
+
+
+        <div class="insight-box">
+          <strong>💡 Foco do time:</strong>
+          🟢 <span class="text-green">Hortifruti — Frutas</span> em 285%
+          &nbsp;|&nbsp;
+          🔴 <span class="text-red">Frios & Laticínios</span> em 100%
+        </div>
+
+
+
+<section class="quick-stats">
+  <div class="quick-stat">
+    <div class="label">📅 Quinta passada até as 15h</div>
+    <div class="valor">R$ 17.694</div>
+    <div class="sub text-yellow">-4% vs mesma hora</div>
+  </div>
+  <div class="quick-stat">
+    <div class="label">🎯 Alvo do dia</div>
+    <div class="valor">R$ 17.755</div>
+    <div class="sub">faltam R$ 719</div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="ritmo-header">
+    <h2 class="section-title">📈 Ritmo intra-dia (acumulado)</h2>
+    <select id="ritmoKpiSelect" class="ritmo-select">
+      <option value="faturamento">💰 Faturamento</option>
+      <option value="ticket_medio">🛒 Ticket Médio</option>
+      <option value="n_cupons">👥 Nº Cupons</option>
+      <option value="itens_cupom">📦 Itens/Cupom</option>
+    </select>
+  </div>
+  <div class="chart-wrap"><canvas id="chartRitmo"></canvas></div>
+  <div class="chart-legend">
+    <span><span class="dot" style="background:#1e4d2b"></span><span id="legendaReal">Real acumulado</span></span>
+    <span><span class="dot" style="background:#8b8f86"></span><span id="legendaBaseline">Alvo acumulado</span></span>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-title">📊 Indicadores Chave</h2>
+  <div class="kpi-grid">
+    
+        <div class="kpi-card kpi-yellow">
+          <div class="kpi-icon">👥</div>
+          <div class="kpi-titulo">Clientes</div>
+          <div class="kpi-real">193</div>
+          <div class="kpi-alvo">alvo: 198</div>
+          <div class="kpi-pct">97%</div>
+        </div>
+        <div class="kpi-card kpi-green">
+          <div class="kpi-icon">🛒</div>
+          <div class="kpi-titulo">Ticket Médio</div>
+          <div class="kpi-real">R$ 88,27</div>
+          <div class="kpi-alvo">alvo: R$ 47,42</div>
+          <div class="kpi-pct">186%</div>
+        </div>
+        <div class="kpi-card kpi-green">
+          <div class="kpi-icon">📦</div>
+          <div class="kpi-titulo">Itens/Cupom</div>
+          <div class="kpi-real">4,97</div>
+          <div class="kpi-alvo">alvo: 3,79</div>
+          <div class="kpi-pct">131%</div>
+        </div>
+        <div class="kpi-card kpi-green">
+          <div class="kpi-icon">🎫</div>
+          <div class="kpi-titulo">Cupons 1 item</div>
+          <div class="kpi-real">20.7%</div>
+          <div class="kpi-alvo">base quinta L4W: 25.7%</div>
+          <div class="kpi-pct">-5.0pp vs base</div>
+        </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-title">⚠️ Destaques Sem Venda <span style="font-weight:600;font-size:0.85rem;color:var(--gran-cinza)">— ordenados do mais esperado pro menos</span></h2>
+  <div class="destaques-grid">
+        <div class="destaque-card">
+          <div class="destaque-status">⚠️ ZERO VENDAS</div>
+          <div class="destaque-desc">AGUA MIN INDAIA C GAS 500ML</div>
+          <div class="destaque-cod">cód 4754</div>
+          <div class="destaque-numbers">
+            <div class="destaque-line">
+              <span class="destaque-agora">0 <span class="destaque-unid">UN</span> agora</span>
+              <span class="destaque-dia">8 UN dia</span>
+            </div>
+            <div class="destaque-delta">−R$ 11 perdidos até agora</div>
+          </div>
+        </div>
+        <div class="destaque-card">
+          <div class="destaque-status">⚠️ ZERO VENDAS</div>
+          <div class="destaque-desc">CHEIRO VERDE SUPREMA 100G</div>
+          <div class="destaque-cod">cód 532</div>
+          <div class="destaque-numbers">
+            <div class="destaque-line">
+              <span class="destaque-agora">0 <span class="destaque-unid">UN</span> agora</span>
+              <span class="destaque-dia">5 UN dia</span>
+            </div>
+            <div class="destaque-delta">−R$ 13 perdidos até agora</div>
+          </div>
+        </div>
+        <div class="destaque-card">
+          <div class="destaque-status">⚠️ ZERO VENDAS</div>
+          <div class="destaque-desc">IOG GREGO DANONE ORIG 90G</div>
+          <div class="destaque-cod">cód 6009</div>
+          <div class="destaque-numbers">
+            <div class="destaque-line">
+              <span class="destaque-agora">0 <span class="destaque-unid">UN</span> agora</span>
+              <span class="destaque-dia">6 UN dia</span>
+            </div>
+            <div class="destaque-delta">−R$ 11 perdidos até agora</div>
+          </div>
+        </div>
+        <div class="destaque-card">
+          <div class="destaque-status">⚠️ ZERO VENDAS</div>
+          <div class="destaque-desc">QJ PRATO SADIA FAT 150G</div>
+          <div class="destaque-cod">cód 50087</div>
+          <div class="destaque-numbers">
+            <div class="destaque-line">
+              <span class="destaque-agora">0 <span class="destaque-unid">UN</span> agora</span>
+              <span class="destaque-dia">6 UN dia</span>
+            </div>
+            <div class="destaque-delta">−R$ 37 perdidos até agora</div>
+          </div>
+        </div>
+        <div class="destaque-card">
+          <div class="destaque-status">⚠️ ZERO VENDAS</div>
+          <div class="destaque-desc">REFRIG COCA COLA LT 350 ML</div>
+          <div class="destaque-cod">cód 3088</div>
+          <div class="destaque-numbers">
+            <div class="destaque-line">
+              <span class="destaque-agora">0 <span class="destaque-unid">UN</span> agora</span>
+              <span class="destaque-dia">5 UN dia</span>
+            </div>
+            <div class="destaque-delta">−R$ 12 perdidos até agora</div>
+          </div>
+        </div></div>
+</section>
+
+
+    <section class="section">
+      <h2 class="section-title">🎯 Âncoras <span style="font-weight:600;font-size:0.8rem;color:var(--gran-cinza)">— maior perda em R$ → ganhos</span></h2>
+      <div class="section-sub">15 cards · 11 fixos elegíveis · 2 top do dia · 2 em ascensão</div>
+      <div class="ancora-grid">
+        <div class="ancora-card ancora-red">
+          <div class="ancora-pct">34%</div>
+          <div class="ancora-desc">Tomate Italiano</div>
+          <div class="ancora-cod-line">
+            <span class="ancora-cod">cód 138</span>
+            <span class="tag tag-F" title="Fixo">F</span>
+          </div>
+          <div class="ancora-numbers">
+            <div class="ancora-real">3,0 <span class="ancora-unid">KG</span></div>
+            <div class="ancora-alvo">
+              <span class="agora">de 9 KG agora</span>
+              <span class="dia">13 KG dia</span>
+            </div>
+          </div>
+          <div class="ancora-delta ancora-delta-red">
+            −R$ 127 perdidos
+          </div>
+        </div>
+        <div class="ancora-card ancora-red">
+          <div class="ancora-pct">39%</div>
+          <div class="ancora-desc">Mamão Papaya</div>
+          <div class="ancora-cod-line">
+            <span class="ancora-cod">cód 3394</span>
+            <span class="tag tag-F" title="Fixo">F</span>
+          </div>
+          <div class="ancora-numbers">
+            <div class="ancora-real">2,7 <span class="ancora-unid">KG</span></div>
+            <div class="ancora-alvo">
+              <span class="agora">de 7 KG agora</span>
+              <span class="dia">11 KG dia</span>
+            </div>
+          </div>
+          <div class="ancora-delta ancora-delta-red">
+            −R$ 64 perdidos
+          </div>
+        </div>
+        <div class="ancora-card ancora-yellow">
+          <div class="ancora-pct">91%</div>
+          <div class="ancora-desc">Cebola</div>
+          <div class="ancora-cod-line">
+            <span class="ancora-cod">cód 111</span>
+            <span class="tag tag-F" title="Fixo">F</span>
+          </div>
+          <div class="ancora-numbers">
+            <div class="ancora-real">9,2 <span class="ancora-unid">KG</span></div>
+            <div class="ancora-alvo">
+              <span class="agora">de 10 KG agora</span>
+              <span class="dia">13 KG dia</span>
+            </div>
+          </div>
+          <div class="ancora-delta ancora-delta-red">
+            −R$ 15 perdidos
+          </div>
+        </div>
+        <div class="ancora-card ancora-red">
+          <div class="ancora-pct">0%</div>
+          <div class="ancora-desc">SBECOXA FGO SADIA BD</div>
+          <div class="ancora-cod-line">
+            <span class="ancora-cod">cód 5083</span>
+            <span class="tag tag-D" title="Top do dia (DOW)">D</span>
+          </div>
+          <div class="ancora-numbers">
+            <div class="ancora-real">0,0 <span class="ancora-unid">KG</span></div>
+            <div class="ancora-alvo">
+              <span class="agora">de 1 KG agora</span>
+              <span class="dia">1 KG dia</span>
+            </div>
+          </div>
+          <div class="ancora-delta ancora-delta-red">
+            −R$ 13 perdidos
+          </div>
+        </div>
+        <div class="ancora-card ancora-green">
+          <div class="ancora-pct">131%</div>
+          <div class="ancora-desc">COENTRO SUPREMA 100G</div>
+          <div class="ancora-cod-line">
+            <span class="ancora-cod">cód 2865</span>
+            <span class="tag tag-A" title="Em ascensão">A</span>
+          </div>
+          <div class="ancora-numbers">
+            <div class="ancora-real">4,0 <span class="ancora-unid">UN</span></div>
+            <div class="ancora-alvo">
+              <span class="agora">de 3 UN agora</span>
+              <span class="dia">5 UN dia</span>
+            </div>
+          </div>
+          <div class="ancora-delta ancora-delta-green">
+            +R$ 4 a mais
+          </div>
+        </div>
+        <div class="ancora-card ancora-green">
+          <div class="ancora-pct">105%</div>
+          <div class="ancora-desc">Pão Tradicional</div>
+          <div class="ancora-cod-line">
+            <span class="ancora-cod">cód 1</span>
+            <span class="tag tag-F" title="Fixo">F</span>
+          </div>
+          <div class="ancora-numbers">
+            <div class="ancora-real">12,4 <span class="ancora-unid">KG</span></div>
+            <div class="ancora-alvo">
+              <span class="agora">de 12 KG agora</span>
+              <span class="dia">36 KG dia</span>
+            </div>
+          </div>
+          <div class="ancora-delta ancora-delta-green">
+            +R$ 11 a mais
+          </div>
+        </div>
+        <div class="ancora-card ancora-green">
+          <div class="ancora-pct">120%</div>
+          <div class="ancora-desc">Wrap Frango Chipotle</div>
+          <div class="ancora-cod-line">
+            <span class="ancora-cod">cód 5048</span>
+            <span class="tag tag-F" title="Fixo">F</span>
+          </div>
+          <div class="ancora-numbers">
+            <div class="ancora-real">3,0 <span class="ancora-unid">UN</span></div>
+            <div class="ancora-alvo">
+              <span class="agora">de 3 UN agora</span>
+              <span class="dia">6 UN dia</span>
+            </div>
+          </div>
+          <div class="ancora-delta ancora-delta-green">
+            +R$ 15 a mais
+          </div>
+        </div>
+        <div class="ancora-card ancora-green">
+          <div class="ancora-pct">359%</div>
+          <div class="ancora-desc">SHAKE VC WHEY14 CHOC</div>
+          <div class="ancora-cod-line">
+            <span class="ancora-cod">cód 2352</span>
+            <span class="tag tag-D" title="Top do dia (DOW)">D</span>
+          </div>
+          <div class="ancora-numbers">
+            <div class="ancora-real">4,0 <span class="ancora-unid">UN</span></div>
+            <div class="ancora-alvo">
+              <span class="agora">de 1 UN agora</span>
+              <span class="dia">2 UN dia</span>
+            </div>
+          </div>
+          <div class="ancora-delta ancora-delta-green">
+            +R$ 21 a mais
+          </div>
+        </div>
+        <div class="ancora-card ancora-green">
+          <div class="ancora-pct">149%</div>
+          <div class="ancora-desc">QJ Muss Tirolez</div>
+          <div class="ancora-cod-line">
+            <span class="ancora-cod">cód 506</span>
+            <span class="tag tag-F" title="Fixo">F</span>
+          </div>
+          <div class="ancora-numbers">
+            <div class="ancora-real">1,6 <span class="ancora-unid">KG</span></div>
+            <div class="ancora-alvo">
+              <span class="agora">de 1 KG agora</span>
+              <span class="dia">2 KG dia</span>
+            </div>
+          </div>
+          <div class="ancora-delta ancora-delta-green">
+            +R$ 35 a mais
+          </div>
+        </div>
+        <div class="ancora-card ancora-green">
+          <div class="ancora-pct">124%</div>
+          <div class="ancora-desc">Banana Prata</div>
+          <div class="ancora-cod-line">
+            <span class="ancora-cod">cód 15</span>
+            <span class="tag tag-F" title="Fixo">F</span>
+          </div>
+          <div class="ancora-numbers">
+            <div class="ancora-real">18,2 <span class="ancora-unid">KG</span></div>
+            <div class="ancora-alvo">
+              <span class="agora">de 15 KG agora</span>
+              <span class="dia">29 KG dia</span>
+            </div>
+          </div>
+          <div class="ancora-delta ancora-delta-green">
+            +R$ 35 a mais
+          </div>
+        </div>
+        <div class="ancora-card ancora-green">
+          <div class="ancora-pct">125%</div>
+          <div class="ancora-desc">Ovos Bco GDE C30</div>
+          <div class="ancora-cod-line">
+            <span class="ancora-cod">cód 6152</span>
+            <span class="tag tag-F" title="Fixo">F</span>
+          </div>
+          <div class="ancora-numbers">
+            <div class="ancora-real">10,0 <span class="ancora-unid">UN</span></div>
+            <div class="ancora-alvo">
+              <span class="agora">de 8 UN agora</span>
+              <span class="dia">14 UN dia</span>
+            </div>
+          </div>
+          <div class="ancora-delta ancora-delta-green">
+            +R$ 40 a mais
+          </div>
+        </div>
+        <div class="ancora-card ancora-green">
+          <div class="ancora-pct">162%</div>
+          <div class="ancora-desc">Brócolis Ninja</div>
+          <div class="ancora-cod-line">
+            <span class="ancora-cod">cód 209</span>
+            <span class="tag tag-F" title="Fixo">F</span>
+          </div>
+          <div class="ancora-numbers">
+            <div class="ancora-real">8,0 <span class="ancora-unid">UN</span></div>
+            <div class="ancora-alvo">
+              <span class="agora">de 5 UN agora</span>
+              <span class="dia">7 UN dia</span>
+            </div>
+          </div>
+          <div class="ancora-delta ancora-delta-green">
+            +R$ 41 a mais
+          </div>
+        </div>
+        <div class="ancora-card ancora-green">
+          <div class="ancora-pct">147%</div>
+          <div class="ancora-desc">Batata Inglesa</div>
+          <div class="ancora-cod-line">
+            <span class="ancora-cod">cód 108</span>
+            <span class="tag tag-F" title="Fixo">F</span>
+          </div>
+          <div class="ancora-numbers">
+            <div class="ancora-real">13,8 <span class="ancora-unid">KG</span></div>
+            <div class="ancora-alvo">
+              <span class="agora">de 9 KG agora</span>
+              <span class="dia">13 KG dia</span>
+            </div>
+          </div>
+          <div class="ancora-delta ancora-delta-green">
+            +R$ 61 a mais
+          </div>
+        </div>
+        <div class="ancora-card ancora-green">
+          <div class="ancora-pct">138%</div>
+          <div class="ancora-desc">Brigad Colher Goodies 180g</div>
+          <div class="ancora-cod-line">
+            <span class="ancora-cod">cód 4604</span>
+            <span class="tag tag-F" title="Fixo">F</span>
+          </div>
+          <div class="ancora-numbers">
+            <div class="ancora-real">16,0 <span class="ancora-unid">UN</span></div>
+            <div class="ancora-alvo">
+              <span class="agora">de 12 UN agora</span>
+              <span class="dia">22 UN dia</span>
+            </div>
+          </div>
+          <div class="ancora-delta ancora-delta-green">
+            +R$ 75 a mais
+          </div>
+        </div>
+        <div class="ancora-card ancora-gray">
+          <div class="ancora-pct">—</div>
+          <div class="ancora-desc">BISCOITO DE ARROZ SABOR CHURRA</div>
+          <div class="ancora-cod-line">
+            <span class="ancora-cod">cód 738</span>
+            <span class="tag tag-A" title="Em ascensão">A</span>
+          </div>
+          <div class="ancora-numbers">
+            <div class="ancora-real">0,0 <span class="ancora-unid">KG</span></div>
+            <div class="ancora-alvo">
+              <span class="agora">de — KG agora</span>
+              <span class="dia">— KG dia</span>
+            </div>
+          </div>
+          <div class="ancora-delta ancora-delta-red">
+            −— perdidos
+          </div>
+        </div></div>
+    </section>
+
+<section class="section">
+  <h2 class="section-title">🏆 Departamentos <span style="font-weight:600;font-size:0.85rem;color:var(--gran-cinza)">— ordenados do pior pro melhor</span></h2>
+  
+        <div class="dept-row">
+          <div class="dept-info">
+            <div class="dept-name">Frios & Laticínios</div>
+            <div class="dept-vals">R$ 1.198 <span class="muted">de R$ 1.200</span></div>
+            <div class="dept-bar-wrap">
+              <div class="dept-bar dept-bar-yellow" style="width:99.8%"></div>
+            </div>
+          </div>
+          <div class="dept-pct dept-pct-yellow">100%</div>
+        </div>
+        <div class="dept-row">
+          <div class="dept-info">
+            <div class="dept-name">Mercearia</div>
+            <div class="dept-vals">R$ 2.347 <span class="muted">de R$ 1.995</span></div>
+            <div class="dept-bar-wrap">
+              <div class="dept-bar dept-bar-green" style="width:100.0%"></div>
+            </div>
+          </div>
+          <div class="dept-pct dept-pct-green">118%</div>
+        </div>
+        <div class="dept-row">
+          <div class="dept-info">
+            <div class="dept-name">Padaria</div>
+            <div class="dept-vals">R$ 671 <span class="muted">de R$ 505</span></div>
+            <div class="dept-bar-wrap">
+              <div class="dept-bar dept-bar-green" style="width:100.0%"></div>
+            </div>
+          </div>
+          <div class="dept-pct dept-pct-green">133%</div>
+        </div>
+        <div class="dept-row">
+          <div class="dept-info">
+            <div class="dept-name">Gran Mesa</div>
+            <div class="dept-vals">R$ 1.399 <span class="muted">de R$ 912</span></div>
+            <div class="dept-bar-wrap">
+              <div class="dept-bar dept-bar-green" style="width:100.0%"></div>
+            </div>
+          </div>
+          <div class="dept-pct dept-pct-green">153%</div>
+        </div>
+        <div class="dept-row">
+          <div class="dept-info">
+            <div class="dept-name">Granel</div>
+            <div class="dept-vals">R$ 499 <span class="muted">de R$ 298</span></div>
+            <div class="dept-bar-wrap">
+              <div class="dept-bar dept-bar-green" style="width:100.0%"></div>
+            </div>
+          </div>
+          <div class="dept-pct dept-pct-green">167%</div>
+        </div>
+        <div class="dept-row">
+          <div class="dept-info">
+            <div class="dept-name">Bazar, Higiene & Limpeza</div>
+            <div class="dept-vals">R$ 79 <span class="muted">de R$ 46</span></div>
+            <div class="dept-bar-wrap">
+              <div class="dept-bar dept-bar-green" style="width:100.0%"></div>
+            </div>
+          </div>
+          <div class="dept-pct dept-pct-green">172%</div>
+        </div>
+        <div class="dept-row">
+          <div class="dept-info">
+            <div class="dept-name">Congelados</div>
+            <div class="dept-vals">R$ 514 <span class="muted">de R$ 291</span></div>
+            <div class="dept-bar-wrap">
+              <div class="dept-bar dept-bar-green" style="width:100.0%"></div>
+            </div>
+          </div>
+          <div class="dept-pct dept-pct-green">177%</div>
+        </div>
+        <div class="dept-row">
+          <div class="dept-info">
+            <div class="dept-name">Bebidas</div>
+            <div class="dept-vals">R$ 1.229 <span class="muted">de R$ 562</span></div>
+            <div class="dept-bar-wrap">
+              <div class="dept-bar dept-bar-green" style="width:100.0%"></div>
+            </div>
+          </div>
+          <div class="dept-pct dept-pct-green">219%</div>
+        </div>
+        <div class="dept-row">
+          <div class="dept-info">
+            <div class="dept-name">Hortifruti — Legumes & Granjeiros</div>
+            <div class="dept-vals">R$ 3.328 <span class="muted">de R$ 1.500</span></div>
+            <div class="dept-bar-wrap">
+              <div class="dept-bar dept-bar-green" style="width:100.0%"></div>
+            </div>
+          </div>
+          <div class="dept-pct dept-pct-green">222%</div>
+        </div>
+        <div class="dept-row">
+          <div class="dept-info">
+            <div class="dept-name">Carnes, Aves & Pescados</div>
+            <div class="dept-vals">R$ 803 <span class="muted">de R$ 332</span></div>
+            <div class="dept-bar-wrap">
+              <div class="dept-bar dept-bar-green" style="width:100.0%"></div>
+            </div>
+          </div>
+          <div class="dept-pct dept-pct-green">242%</div>
+        </div>
+        <div class="dept-row">
+          <div class="dept-info">
+            <div class="dept-name">Hortifruti — Hortaliças</div>
+            <div class="dept-vals">R$ 1.078 <span class="muted">de R$ 385</span></div>
+            <div class="dept-bar-wrap">
+              <div class="dept-bar dept-bar-green" style="width:100.0%"></div>
+            </div>
+          </div>
+          <div class="dept-pct dept-pct-green">280%</div>
+        </div>
+        <div class="dept-row">
+          <div class="dept-info">
+            <div class="dept-name">Hortifruti — Frutas</div>
+            <div class="dept-vals">R$ 3.891 <span class="muted">de R$ 1.363</span></div>
+            <div class="dept-bar-wrap">
+              <div class="dept-bar dept-bar-green" style="width:100.0%"></div>
+            </div>
+          </div>
+          <div class="dept-pct dept-pct-green">285%</div>
+        </div>
+</section>
+
+
+        <section class="section">
+          <h2 class="section-title">⚔️ Tornados — onde ganhamos e perdemos vs quinta L4W</h2>
+          <div class="section-sub">Delta R$ vs média mesmo quinta · SKU em ≥ 3 das 4 semanas disponíveis · base 4/4 sem.</div>
+          
+          <div class="tornado-filtro">
+            <label for="tornadoDeptSelect">Departamento</label>
+            <select id="tornadoDeptSelect" class="ritmo-select"><option value="__ALL__" selected>🏪 Loja toda</option><option value="BAZAR_HIG_LIMP">Bazar, Higiene & Limpeza</option><option value="BEBIDAS">Bebidas</option><option value="CARNES_AVES_PESCADOS">Carnes, Aves & Pescados</option><option value="CONGELADOS">Congelados</option><option value="FRIOS_LATICINIOS">Frios & Laticínios</option><option value="GRAN_MESA">Gran Mesa</option><option value="GRANEL">Granel</option><option value="HORTI_FRUTAS">Hortifruti — Frutas</option><option value="HORTI_HORTALICAS">Hortifruti — Hortaliças</option><option value="HORTI_LEG_GRANJEIROS">Hortifruti — Legumes & Granjeiros</option><option value="MERCEARIA">Mercearia</option><option value="PADARIA">Padaria</option></select>
+          </div>
+          <div class="tornado-grid">
+            <div class="tornado-side">
+              <h3 class="tornado-title tornado-title-loss">🔴 <span id="tornadoLossTitle">Top 10 Perdedores</span></h3>
+              <div id="tornadoLoss">
+        <div class="tornado-row">
+          <div class="tornado-desc">QJ MUSS SADIA FAT 15</div>
+          <div class="tornado-cod">cód 6355</div>
+          <div class="tornado-bar-wrap">
+            <div class="tornado-bar tornado-bar-red" style="width:34.6%"></div>
+          </div>
+          <div class="tornado-vals">
+            <span class="tornado-hoje">hoje R$ 27</span>
+            <span class="tornado-base">base R$ 171</span>
+          </div>
+          <div class="tornado-delta tornado-delta-red">−R$ 144</div>
+        </div>
+        <div class="tornado-row">
+          <div class="tornado-desc">SANDUICHE NATURAL ATUM</div>
+          <div class="tornado-cod">cód 5881</div>
+          <div class="tornado-bar-wrap">
+            <div class="tornado-bar tornado-bar-red" style="width:26.9%"></div>
+          </div>
+          <div class="tornado-vals">
+            <span class="tornado-hoje">hoje R$ 0</span>
+            <span class="tornado-base">base R$ 112</span>
+          </div>
+          <div class="tornado-delta tornado-delta-red">−R$ 112</div>
+        </div>
+        <div class="tornado-row">
+          <div class="tornado-desc">CAJU KG</div>
+          <div class="tornado-cod">cód 19</div>
+          <div class="tornado-bar-wrap">
+            <div class="tornado-bar tornado-bar-red" style="width:18.2%"></div>
+          </div>
+          <div class="tornado-vals">
+            <span class="tornado-hoje">hoje R$ 52</span>
+            <span class="tornado-base">base R$ 128</span>
+          </div>
+          <div class="tornado-delta tornado-delta-red">−R$ 76</div>
+        </div>
+        <div class="tornado-row">
+          <div class="tornado-desc">FILE TILAPIA L DOURA</div>
+          <div class="tornado-cod">cód 4454</div>
+          <div class="tornado-bar-wrap">
+            <div class="tornado-bar tornado-bar-red" style="width:17.4%"></div>
+          </div>
+          <div class="tornado-vals">
+            <span class="tornado-hoje">hoje R$ 0</span>
+            <span class="tornado-base">base R$ 72</span>
+          </div>
+          <div class="tornado-delta tornado-delta-red">−R$ 72</div>
+        </div>
+        <div class="tornado-row">
+          <div class="tornado-desc">CASTANHA CAJU NAT KG</div>
+          <div class="tornado-cod">cód 324</div>
+          <div class="tornado-bar-wrap">
+            <div class="tornado-bar tornado-bar-red" style="width:17.2%"></div>
+          </div>
+          <div class="tornado-vals">
+            <span class="tornado-hoje">hoje R$ 0</span>
+            <span class="tornado-base">base R$ 72</span>
+          </div>
+          <div class="tornado-delta tornado-delta-red">−R$ 72</div>
+        </div>
+        <div class="tornado-row">
+          <div class="tornado-desc">TOMATE ITALIANO KG</div>
+          <div class="tornado-cod">cód 138</div>
+          <div class="tornado-bar-wrap">
+            <div class="tornado-bar tornado-bar-red" style="width:17.1%"></div>
+          </div>
+          <div class="tornado-vals">
+            <span class="tornado-hoje">hoje R$ 66</span>
+            <span class="tornado-base">base R$ 138</span>
+          </div>
+          <div class="tornado-delta tornado-delta-red">−R$ 71</div>
+        </div>
+        <div class="tornado-row">
+          <div class="tornado-desc">MELAO PELE DE SAPO KG</div>
+          <div class="tornado-cod">cód 699</div>
+          <div class="tornado-bar-wrap">
+            <div class="tornado-bar tornado-bar-red" style="width:17.0%"></div>
+          </div>
+          <div class="tornado-vals">
+            <span class="tornado-hoje">hoje R$ 0</span>
+            <span class="tornado-base">base R$ 71</span>
+          </div>
+          <div class="tornado-delta tornado-delta-red">−R$ 71</div>
+        </div>
+        <div class="tornado-row">
+          <div class="tornado-desc">REFRIG COCA COLA S A</div>
+          <div class="tornado-cod">cód 3627</div>
+          <div class="tornado-bar-wrap">
+            <div class="tornado-bar tornado-bar-red" style="width:16.5%"></div>
+          </div>
+          <div class="tornado-vals">
+            <span class="tornado-hoje">hoje R$ 0</span>
+            <span class="tornado-base">base R$ 69</span>
+          </div>
+          <div class="tornado-delta tornado-delta-red">−R$ 69</div>
+        </div>
+        <div class="tornado-row">
+          <div class="tornado-desc">LARANJA BAHIA KG</div>
+          <div class="tornado-cod">cód 4152</div>
+          <div class="tornado-bar-wrap">
+            <div class="tornado-bar tornado-bar-red" style="width:15.6%"></div>
+          </div>
+          <div class="tornado-vals">
+            <span class="tornado-hoje">hoje R$ 0</span>
+            <span class="tornado-base">base R$ 65</span>
+          </div>
+          <div class="tornado-delta tornado-delta-red">−R$ 65</div>
+        </div>
+        <div class="tornado-row">
+          <div class="tornado-desc">REFRIG COCA COLA S A</div>
+          <div class="tornado-cod">cód 3072</div>
+          <div class="tornado-bar-wrap">
+            <div class="tornado-bar tornado-bar-red" style="width:15.1%"></div>
+          </div>
+          <div class="tornado-vals">
+            <span class="tornado-hoje">hoje R$ 0</span>
+            <span class="tornado-base">base R$ 63</span>
+          </div>
+          <div class="tornado-delta tornado-delta-red">−R$ 63</div>
+        </div></div>
+            </div>
+            <div class="tornado-side">
+              <h3 class="tornado-title tornado-title-win">🟢 <span id="tornadoWinTitle">Top 10 Campeões</span></h3>
+              <div id="tornadoWin">
+        <div class="tornado-row">
+          <div class="tornado-desc">MORANGO 250G</div>
+          <div class="tornado-cod">cód 68</div>
+          <div class="tornado-bar-wrap">
+            <div class="tornado-bar tornado-bar-green" style="width:100.0%"></div>
+          </div>
+          <div class="tornado-vals">
+            <span class="tornado-hoje">hoje R$ 621</span>
+            <span class="tornado-base">base R$ 204</span>
+          </div>
+          <div class="tornado-delta tornado-delta-green">+R$ 417</div>
+        </div>
+        <div class="tornado-row">
+          <div class="tornado-desc">TOMATE GRAPE 180G</div>
+          <div class="tornado-cod">cód 171</div>
+          <div class="tornado-bar-wrap">
+            <div class="tornado-bar tornado-bar-green" style="width:80.1%"></div>
+          </div>
+          <div class="tornado-vals">
+            <span class="tornado-hoje">hoje R$ 424</span>
+            <span class="tornado-base">base R$ 90</span>
+          </div>
+          <div class="tornado-delta tornado-delta-green">+R$ 334</div>
+        </div>
+        <div class="tornado-row">
+          <div class="tornado-desc">PIMENTAO VERMELHO KG</div>
+          <div class="tornado-cod">cód 3642</div>
+          <div class="tornado-bar-wrap">
+            <div class="tornado-bar tornado-bar-green" style="width:64.0%"></div>
+          </div>
+          <div class="tornado-vals">
+            <span class="tornado-hoje">hoje R$ 348</span>
+            <span class="tornado-base">base R$ 81</span>
+          </div>
+          <div class="tornado-delta tornado-delta-green">+R$ 267</div>
+        </div>
+        <div class="tornado-row">
+          <div class="tornado-desc">LIMAO SICILIANO KG</div>
+          <div class="tornado-cod">cód 43</div>
+          <div class="tornado-bar-wrap">
+            <div class="tornado-bar tornado-bar-green" style="width:54.1%"></div>
+          </div>
+          <div class="tornado-vals">
+            <span class="tornado-hoje">hoje R$ 356</span>
+            <span class="tornado-base">base R$ 130</span>
+          </div>
+          <div class="tornado-delta tornado-delta-green">+R$ 226</div>
+        </div>
+        <div class="tornado-row">
+          <div class="tornado-desc">TOMATE SALADA KG</div>
+          <div class="tornado-cod">cód 139</div>
+          <div class="tornado-bar-wrap">
+            <div class="tornado-bar tornado-bar-green" style="width:47.3%"></div>
+          </div>
+          <div class="tornado-vals">
+            <span class="tornado-hoje">hoje R$ 359</span>
+            <span class="tornado-base">base R$ 162</span>
+          </div>
+          <div class="tornado-delta tornado-delta-green">+R$ 197</div>
+        </div>
+        <div class="tornado-row">
+          <div class="tornado-desc">FLORES COMESTIVEIS B</div>
+          <div class="tornado-cod">cód 6272</div>
+          <div class="tornado-bar-wrap">
+            <div class="tornado-bar tornado-bar-green" style="width:44.1%"></div>
+          </div>
+          <div class="tornado-vals">
+            <span class="tornado-hoje">hoje R$ 263</span>
+            <span class="tornado-base">base R$ 80</span>
+          </div>
+          <div class="tornado-delta tornado-delta-green">+R$ 184</div>
+        </div>
+        <div class="tornado-row">
+          <div class="tornado-desc">CARNE DO SOL CARAPRE</div>
+          <div class="tornado-cod">cód 5182</div>
+          <div class="tornado-bar-wrap">
+            <div class="tornado-bar tornado-bar-green" style="width:41.1%"></div>
+          </div>
+          <div class="tornado-vals">
+            <span class="tornado-hoje">hoje R$ 217</span>
+            <span class="tornado-base">base R$ 46</span>
+          </div>
+          <div class="tornado-delta tornado-delta-green">+R$ 171</div>
+        </div>
+        <div class="tornado-row">
+          <div class="tornado-desc">LIMAO TAHITI KG</div>
+          <div class="tornado-cod">cód 44</div>
+          <div class="tornado-bar-wrap">
+            <div class="tornado-bar tornado-bar-green" style="width:30.3%"></div>
+          </div>
+          <div class="tornado-vals">
+            <span class="tornado-hoje">hoje R$ 282</span>
+            <span class="tornado-base">base R$ 156</span>
+          </div>
+          <div class="tornado-delta tornado-delta-green">+R$ 126</div>
+        </div>
+        <div class="tornado-row">
+          <div class="tornado-desc">TANGERINA IMPORTADA</div>
+          <div class="tornado-cod">cód 84</div>
+          <div class="tornado-bar-wrap">
+            <div class="tornado-bar tornado-bar-green" style="width:25.9%"></div>
+          </div>
+          <div class="tornado-vals">
+            <span class="tornado-hoje">hoje R$ 225</span>
+            <span class="tornado-base">base R$ 117</span>
+          </div>
+          <div class="tornado-delta tornado-delta-green">+R$ 108</div>
+        </div>
+        <div class="tornado-row">
+          <div class="tornado-desc">ALHO KG</div>
+          <div class="tornado-cod">cód 101</div>
+          <div class="tornado-bar-wrap">
+            <div class="tornado-bar tornado-bar-green" style="width:25.7%"></div>
+          </div>
+          <div class="tornado-vals">
+            <span class="tornado-hoje">hoje R$ 247</span>
+            <span class="tornado-base">base R$ 140</span>
+          </div>
+          <div class="tornado-delta tornado-delta-green">+R$ 107</div>
+        </div></div>
+            </div>
+          </div>
+        </section>
+        <script>window.__TORNADO_UNIVERSO__ = [{"cod": 68, "desc": "MORANGO 250G", "dept": "HORTI_FRUTAS", "venda_hoje": 620.88, "venda_baseline": 203.96, "delta_rs": 416.92}, {"cod": 171, "desc": "TOMATE GRAPE 180G", "dept": "HORTI_LEG_GRANJEIROS", "venda_hoje": 423.84, "venda_baseline": 89.93, "delta_rs": 333.91}, {"cod": 3642, "desc": "PIMENTAO VERMELHO KG", "dept": "HORTI_LEG_GRANJEIROS", "venda_hoje": 347.81, "venda_baseline": 81.05, "delta_rs": 266.76}, {"cod": 43, "desc": "LIMAO SICILIANO KG", "dept": "HORTI_FRUTAS", "venda_hoje": 355.97, "venda_baseline": 130.35, "delta_rs": 225.62}, {"cod": 139, "desc": "TOMATE SALADA KG", "dept": "HORTI_LEG_GRANJEIROS", "venda_hoje": 359.19, "venda_baseline": 162.08, "delta_rs": 197.11}, {"cod": 6272, "desc": "FLORES COMESTIVEIS B", "dept": "HORTI_LEG_GRANJEIROS", "venda_hoje": 263.4, "venda_baseline": 79.59, "delta_rs": 183.81}, {"cod": 5182, "desc": "CARNE DO SOL CARAPRE", "dept": "CARNES_AVES_PESCADOS", "venda_hoje": 216.83, "venda_baseline": 45.55, "delta_rs": 171.28}, {"cod": 6355, "desc": "QJ MUSS SADIA FAT 15", "dept": "FRIOS_LATICINIOS", "venda_hoje": 26.58, "venda_baseline": 170.68, "delta_rs": -144.1}, {"cod": 44, "desc": "LIMAO TAHITI KG", "dept": "HORTI_FRUTAS", "venda_hoje": 282.23, "venda_baseline": 155.88, "delta_rs": 126.35}, {"cod": 5881, "desc": "SANDUICHE NATURAL ATUM", "dept": "GRAN_MESA", "venda_hoje": 0.0, "venda_baseline": 112.06, "delta_rs": -112.06}, {"cod": 84, "desc": "TANGERINA IMPORTADA", "dept": "HORTI_FRUTAS", "venda_hoje": 225.16, "venda_baseline": 117.12, "delta_rs": 108.04}, {"cod": 101, "desc": "ALHO KG", "dept": "HORTI_LEG_GRANJEIROS", "venda_hoje": 246.67, "venda_baseline": 139.62, "delta_rs": 107.05}, {"cod": 36, "desc": "KIWI KG", "dept": "HORTI_FRUTAS", "venda_hoje": 199.98, "venda_baseline": 103.74, "delta_rs": 96.24}, {"cod": 45, "desc": "MACA NACIONAL KG", "dept": "HORTI_FRUTAS", "venda_hoje": 116.06, "venda_baseline": 32.05, "delta_rs": 84.01}, {"cod": 108, "desc": "BATATA INGLESA KG", "dept": "HORTI_LEG_GRANJEIROS", "venda_hoje": 191.12, "venda_baseline": 108.83, "delta_rs": 82.29}, {"cod": 92, "desc": "UVA THOMPSON 500G", "dept": "HORTI_FRUTAS", "venda_hoje": 128.52, "venda_baseline": 47.17, "delta_rs": 81.35}, {"cod": 19, "desc": "CAJU KG", "dept": "HORTI_FRUTAS", "venda_hoje": 51.63, "venda_baseline": 127.56, "delta_rs": -75.93}, {"cod": 112, "desc": "CEBOLA ROXA KG", "dept": "HORTI_LEG_GRANJEIROS", "venda_hoje": 111.9, "venda_baseline": 36.57, "delta_rs": 75.33}, {"cod": 6488, "desc": "REFRIG COCA COLA PET", "dept": "BEBIDAS", "venda_hoje": 84.3, "venda_baseline": 11.29, "delta_rs": 73.01}, {"cod": 6, "desc": "ABACAXI PEROLA UN", "dept": "HORTI_FRUTAS", "venda_hoje": 137.1, "venda_baseline": 64.45, "delta_rs": 72.65}, {"cod": 4454, "desc": "FILE TILAPIA L DOURA", "dept": "CARNES_AVES_PESCADOS", "venda_hoje": 0.0, "venda_baseline": 72.38, "delta_rs": -72.38}, {"cod": 324, "desc": "CASTANHA CAJU NAT KG", "dept": "GRANEL", "venda_hoje": 0.0, "venda_baseline": 71.72, "delta_rs": -71.72}, {"cod": 138, "desc": "TOMATE ITALIANO KG", "dept": "HORTI_LEG_GRANJEIROS", "venda_hoje": 66.47, "venda_baseline": 137.56, "delta_rs": -71.09}, {"cod": 699, "desc": "MELAO PELE DE SAPO KG", "dept": "HORTI_FRUTAS", "venda_hoje": 0.0, "venda_baseline": 70.99, "delta_rs": -70.99}, {"cod": 663, "desc": "ESCOND AIPIM CARNE SOL GRANKG", "dept": "GRAN_MESA", "venda_hoje": 109.37, "venda_baseline": 39.99, "delta_rs": 69.38}, {"cod": 3627, "desc": "REFRIG COCA COLA S A", "dept": "BEBIDAS", "venda_hoje": 0.0, "venda_baseline": 68.92, "delta_rs": -68.92}, {"cod": 55, "desc": "MARACUJA AZEDO KG", "dept": "HORTI_FRUTAS", "venda_hoje": 165.65, "venda_baseline": 97.97, "delta_rs": 67.68}, {"cod": 4152, "desc": "LARANJA BAHIA KG", "dept": "HORTI_FRUTAS", "venda_hoje": 0.0, "venda_baseline": 64.84, "delta_rs": -64.84}, {"cod": 3072, "desc": "REFRIG COCA COLA S A", "dept": "BEBIDAS", "venda_hoje": 0.0, "venda_baseline": 62.95, "delta_rs": -62.95}, {"cod": 6270, "desc": "SALSA CRESPA UND", "dept": "HORTI_HORTALICAS", "venda_hoje": 104.65, "venda_baseline": 41.86, "delta_rs": 62.79}, {"cod": 392, "desc": "SALADA FRUTAS PCS KG", "dept": "GRAN_MESA", "venda_hoje": 82.75, "venda_baseline": 144.13, "delta_rs": -61.38}, {"cod": 51351, "desc": "PRESUNTO COZIDO SADIA FATIADO", "dept": "FRIOS_LATICINIOS", "venda_hoje": 0.0, "venda_baseline": 60.7, "delta_rs": -60.7}, {"cod": 40, "desc": "LARANJA PERA KG", "dept": "HORTI_FRUTAS", "venda_hoje": 96.48, "venda_baseline": 37.81, "delta_rs": 58.67}, {"cod": 111, "desc": "CEBOLA KG", "dept": "HORTI_LEG_GRANJEIROS", "venda_hoje": 151.7, "venda_baseline": 206.39, "delta_rs": -54.69}, {"cod": 113, "desc": "CENOURA KG", "dept": "HORTI_LEG_GRANJEIROS", "venda_hoje": 110.31, "venda_baseline": 56.5, "delta_rs": 53.81}, {"cod": 728, "desc": "PANQUECA GRAN MESA FRANGO 350G", "dept": "GRAN_MESA", "venda_hoje": 0.0, "venda_baseline": 53.13, "delta_rs": -53.13}, {"cod": 51737, "desc": "BISCOCREAM BETTERPB ORIGINAL", "dept": "MERCEARIA", "venda_hoje": 0.0, "venda_baseline": 52.97, "delta_rs": -52.97}, {"cod": 506, "desc": "QJ MUSS TIROLEZ KG", "dept": "FRIOS_LATICINIOS", "venda_hoje": 106.4, "venda_baseline": 55.65, "delta_rs": 50.75}, {"cod": 209, "desc": "BROCOLIS NINJA UND", "dept": "HORTI_LEG_GRANJEIROS", "venda_hoje": 105.79, "venda_baseline": 56.53, "delta_rs": 49.26}, {"cod": 5083, "desc": "SBECOXA FGO SADIA BD", "dept": "CARNES_AVES_PESCADOS", "venda_hoje": 0.0, "venda_baseline": 48.42, "delta_rs": -48.42}, {"cod": 760, "desc": "PAO DELICIA GRAN KG", "dept": "PADARIA", "venda_hoje": 93.46, "venda_baseline": 52.41, "delta_rs": 41.05}, {"cod": 6528, "desc": "BATATA PALHA YOKI TR", "dept": "MERCEARIA", "venda_hoje": 0.0, "venda_baseline": 40.49, "delta_rs": -40.49}, {"cod": 4604, "desc": "BRIGAD COLHER GOODIE", "dept": "FRIOS_LATICINIOS", "venda_hoje": 272.08, "venda_baseline": 231.6, "delta_rs": 40.47}, {"cod": 3705, "desc": "PRES COZ SEM CAPA SA", "dept": "FRIOS_LATICINIOS", "venda_hoje": 50.86, "venda_baseline": 10.99, "delta_rs": 39.87}, {"cod": 3075, "desc": "CERV AMSTEL LT 350ML", "dept": "BEBIDAS", "venda_hoje": 62.82, "venda_baseline": 23.63, "delta_rs": 39.19}, {"cod": 6152, "desc": "OVOS BCO GDE C30", "dept": "HORTI_LEG_GRANJEIROS", "venda_hoje": 202.73, "venda_baseline": 240.35, "delta_rs": -37.62}, {"cod": 395, "desc": "MANGA PCS KG", "dept": "GRAN_MESA", "venda_hoje": 47.86, "venda_baseline": 11.79, "delta_rs": 36.07}, {"cod": 2469, "desc": "REFRIG COCA COLA S A", "dept": "BEBIDAS", "venda_hoje": 0.0, "venda_baseline": 35.99, "delta_rs": -35.99}, {"cod": 213, "desc": "COENTRO UND", "dept": "HORTI_HORTALICAS", "venda_hoje": 86.41, "venda_baseline": 50.78, "delta_rs": 35.62}, {"cod": 50087, "desc": "QJ PRATO SADIA FAT 150G", "dept": "FRIOS_LATICINIOS", "venda_hoje": 0.0, "venda_baseline": 34.98, "delta_rs": -34.98}, {"cod": 2982, "desc": "SALADA CAPRESE PCS KG", "dept": "GRAN_MESA", "venda_hoje": 21.4, "venda_baseline": 56.3, "delta_rs": -34.91}, {"cod": 5049, "desc": "WRAP FRANGO PARMESAO", "dept": "GRAN_MESA", "venda_hoje": 29.9, "venda_baseline": 63.56, "delta_rs": -33.66}, {"cod": 541, "desc": "SPAGHETTI BOLONHESA GRAN MESA", "dept": "GRAN_MESA", "venda_hoje": 21.56, "venda_baseline": 53.79, "delta_rs": -32.23}, {"cod": 51738, "desc": "CHOCOCREAM BETTERPB ORIGINAL", "dept": "MERCEARIA", "venda_hoje": 0.0, "venda_baseline": 31.32, "delta_rs": -31.32}, {"cod": 6675, "desc": "FGO DESFIADO GRAN ME", "dept": "GRAN_MESA", "venda_hoje": 32.28, "venda_baseline": 63.54, "delta_rs": -31.26}, {"cod": 4, "desc": "ABACATE KG", "dept": "HORTI_FRUTAS", "venda_hoje": 15.93, "venda_baseline": 47.04, "delta_rs": -31.11}, {"cod": 675, "desc": "SALADA PENNE FGO GRAN MESA KG", "dept": "GRAN_MESA", "venda_hoje": 0.0, "venda_baseline": 30.76, "delta_rs": -30.76}, {"cod": 376, "desc": "CARNE MOIDA COZ GRAN MESA", "dept": "GRAN_MESA", "venda_hoje": 0.0, "venda_baseline": 29.77, "delta_rs": -29.77}, {"cod": 50756, "desc": "ENERG LEGACY TANG 355ML", "dept": "BEBIDAS", "venda_hoje": 51.6, "venda_baseline": 22.58, "delta_rs": 29.02}, {"cod": 2457, "desc": "SUCO LARANJA 1000ML", "dept": "GRAN_MESA", "venda_hoje": 0.0, "venda_baseline": 28.89, "delta_rs": -28.89}, {"cod": 6046, "desc": "HORTELA MIUDO FRESCO", "dept": "HORTI_HORTALICAS", "venda_hoje": 42.54, "venda_baseline": 13.74, "delta_rs": 28.8}, {"cod": 16, "desc": "BANANA TERRA KG", "dept": "HORTI_FRUTAS", "venda_hoje": 159.97, "venda_baseline": 187.71, "delta_rs": -27.74}, {"cod": 2374, "desc": "REFRIG G ANTARCTICA", "dept": "BEBIDAS", "venda_hoje": 39.82, "venda_baseline": 12.24, "delta_rs": 27.58}, {"cod": 48, "desc": "MAMAO FORMOSA KG", "dept": "HORTI_FRUTAS", "venda_hoje": 62.34, "venda_baseline": 35.39, "delta_rs": 26.95}, {"cod": 2759, "desc": "QJ PAR RALADO FAIXA", "dept": "FRIOS_LATICINIOS", "venda_hoje": 0.0, "venda_baseline": 26.23, "delta_rs": -26.23}, {"cod": 2265, "desc": "NESCAU ACTIG NESTLE", "dept": "MERCEARIA", "venda_hoje": 15.0, "venda_baseline": 40.48, "delta_rs": -25.48}, {"cod": 2470, "desc": "REFRIG COCA COLA PET", "dept": "BEBIDAS", "venda_hoje": 0.0, "venda_baseline": 25.38, "delta_rs": -25.38}, {"cod": 2375, "desc": "REFRIG G ANTARCTICA", "dept": "BEBIDAS", "venda_hoje": 0.0, "venda_baseline": 24.43, "delta_rs": -24.43}, {"cod": 3394, "desc": "MAMAO PAPAYA KG", "dept": "HORTI_FRUTAS", "venda_hoje": 40.31, "venda_baseline": 64.49, "delta_rs": -24.18}, {"cod": 4931, "desc": "PAO PLUS VITA ARTESA", "dept": "PADARIA", "venda_hoje": 0.0, "venda_baseline": 22.9, "delta_rs": -22.9}, {"cod": 228, "desc": "SALSA UND", "dept": "HORTI_HORTALICAS", "venda_hoje": 44.64, "venda_baseline": 22.18, "delta_rs": 22.46}, {"cod": 50581, "desc": "CHOC NESTLE CRUNCH 80G", "dept": "MERCEARIA", "venda_hoje": 0.0, "venda_baseline": 20.68, "delta_rs": -20.68}, {"cod": 133, "desc": "QUIABO KG", "dept": "HORTI_LEG_GRANJEIROS", "venda_hoje": 4.89, "venda_baseline": 25.51, "delta_rs": -20.62}, {"cod": 2471, "desc": "REFRIG COCA COLA PET", "dept": "BEBIDAS", "venda_hoje": 0.0, "venda_baseline": 20.2, "delta_rs": -20.2}, {"cod": 538, "desc": "SPAG FGO AO PESTO GRAN MESA K", "dept": "GRAN_MESA", "venda_hoje": 67.97, "venda_baseline": 47.84, "delta_rs": 20.13}, {"cod": 473, "desc": "BANANA CHIPS ORIG KG", "dept": "GRANEL", "venda_hoje": 21.98, "venda_baseline": 41.65, "delta_rs": -19.67}, {"cod": 54, "desc": "MANGA TOMMY KG", "dept": "HORTI_FRUTAS", "venda_hoje": 39.74, "venda_baseline": 58.54, "delta_rs": -18.8}, {"cod": 4089, "desc": "MENTOS FRESH WINTERG", "dept": "MERCEARIA", "venda_hoje": 0.0, "venda_baseline": 18.59, "delta_rs": -18.59}, {"cod": 5120, "desc": "AGUA MIN INDAIA S GA", "dept": "BEBIDAS", "venda_hoje": 0.0, "venda_baseline": 18.1, "delta_rs": -18.1}, {"cod": 6151, "desc": "OVOS VERM GDE STA MA", "dept": "HORTI_LEG_GRANJEIROS", "venda_hoje": 0.0, "venda_baseline": 17.68, "delta_rs": -17.68}, {"cod": 6584, "desc": "SALGADOS DIVERSOS KG", "dept": "PADARIA", "venda_hoje": 49.94, "venda_baseline": 32.75, "delta_rs": 17.19}, {"cod": 131, "desc": "PIMENTAO VERDE KG", "dept": "HORTI_LEG_GRANJEIROS", "venda_hoje": 62.0, "venda_baseline": 45.04, "delta_rs": 16.96}, {"cod": 743, "desc": "BOLO GRAN FORMIGUEIRO KG", "dept": "PADARIA", "venda_hoje": 0.0, "venda_baseline": 16.8, "delta_rs": -16.8}, {"cod": 333, "desc": "AMEIXA SEM CAROCO KG", "dept": "GRANEL", "venda_hoje": 42.79, "venda_baseline": 26.86, "delta_rs": 15.93}, {"cod": 3088, "desc": "REFRIG COCA COLA LT", "dept": "BEBIDAS", "venda_hoje": 0.0, "venda_baseline": 15.82, "delta_rs": -15.82}, {"cod": 3308, "desc": "ENERG RED BULL LT 25", "dept": "BEBIDAS", "venda_hoje": 0.0, "venda_baseline": 15.73, "delta_rs": -15.73}, {"cod": 6739, "desc": "BRIGAD BRANCO GOODIE", "dept": "FRIOS_LATICINIOS", "venda_hoje": 82.88, "venda_baseline": 67.34, "delta_rs": 15.54}, {"cod": 530, "desc": "CEBOLINHA SUPREMA 10", "dept": "HORTI_HORTALICAS", "venda_hoje": 26.53, "venda_baseline": 11.37, "delta_rs": 15.16}, {"cod": 39, "desc": "LARANJA NAVELINA KG", "dept": "HORTI_FRUTAS", "venda_hoje": 0.0, "venda_baseline": 14.68, "delta_rs": -14.68}, {"cod": 5910, "desc": "SANDUICHE NATURAL FR", "dept": "GRAN_MESA", "venda_hoje": 37.8, "venda_baseline": 23.15, "delta_rs": 14.65}, {"cod": 50054, "desc": "CREME MINAS FR TIR L", "dept": "FRIOS_LATICINIOS", "venda_hoje": 0.0, "venda_baseline": 14.58, "delta_rs": -14.58}, {"cod": 5048, "desc": "WRAP FRANGO CHIPOTLE", "dept": "GRAN_MESA", "venda_hoje": 89.7, "venda_baseline": 75.13, "delta_rs": 14.57}, {"cod": 1, "desc": "PAO TRADICIONAL KG", "dept": "PADARIA", "venda_hoje": 245.41, "venda_baseline": 259.91, "delta_rs": -14.5}, {"cod": 2453, "desc": "SUCO VERDE 500ML", "dept": "GRAN_MESA", "venda_hoje": 44.7, "venda_baseline": 30.36, "delta_rs": 14.34}, {"cod": 4160, "desc": "UVA PASSA PT KG", "dept": "GRANEL", "venda_hoje": 42.08, "venda_baseline": 27.75, "delta_rs": 14.33}, {"cod": 51439, "desc": "STICK BROWNIE SABOR TRAD", "dept": "MERCEARIA", "venda_hoje": 0.0, "venda_baseline": 14.05, "delta_rs": -14.05}, {"cod": 2509, "desc": "PAO PLUS VITA TRAD 4", "dept": "PADARIA", "venda_hoje": 30.79, "venda_baseline": 16.79, "delta_rs": 14.0}, {"cod": 11, "desc": "AMORA KG", "dept": "HORTI_FRUTAS", "venda_hoje": 0.0, "venda_baseline": 13.95, "delta_rs": -13.95}, {"cod": 2196, "desc": "CREME LT NESTLE 200G", "dept": "MERCEARIA", "venda_hoje": 36.48, "venda_baseline": 23.59, "delta_rs": 12.89}, {"cod": 201, "desc": "ALFACE AMERIC UN", "dept": "HORTI_HORTALICAS", "venda_hoje": 41.35, "venda_baseline": 53.49, "delta_rs": -12.14}, {"cod": 759, "desc": "PAO DELICIA RECHEIO GRAN KG", "dept": "PADARIA", "venda_hoje": 53.27, "venda_baseline": 41.19, "delta_rs": 12.08}, {"cod": 250, "desc": "BETERRABA KG", "dept": "HORTI_LEG_GRANJEIROS", "venda_hoje": 0.0, "venda_baseline": 11.94, "delta_rs": -11.94}, {"cod": 96, "desc": "ABOBORA MARANHAO KG", "dept": "HORTI_LEG_GRANJEIROS", "venda_hoje": 2.73, "venda_baseline": 14.45, "delta_rs": -11.72}, {"cod": 4754, "desc": "AGUA MIN INDAIA C GA", "dept": "BEBIDAS", "venda_hoje": 0.0, "venda_baseline": 11.7, "delta_rs": -11.7}, {"cod": 115, "desc": "CHUCHU KG", "dept": "HORTI_LEG_GRANJEIROS", "venda_hoje": 2.35, "venda_baseline": 13.0, "delta_rs": -10.65}, {"cod": 3459, "desc": "GATORADE MOR MARACUJ", "dept": "BEBIDAS", "venda_hoje": 13.98, "venda_baseline": 3.9, "delta_rs": 10.09}, {"cod": 2694, "desc": "AGUA MIN CRYSTAL C G", "dept": "BEBIDAS", "venda_hoje": 3.49, "venda_baseline": 13.48, "delta_rs": -9.99}, {"cod": 2572, "desc": "ACUCAR DEMERARA UNIA", "dept": "MERCEARIA", "venda_hoje": 0.0, "venda_baseline": 9.99, "delta_rs": -9.99}, {"cod": 390, "desc": "MAMAO PCS KG", "dept": "GRAN_MESA", "venda_hoje": 0.0, "venda_baseline": 9.63, "delta_rs": -9.63}, {"cod": 572, "desc": "ESCOND AIPIM CARNE DESF GRANKG", "dept": "GRAN_MESA", "venda_hoje": 72.79, "venda_baseline": 63.2, "delta_rs": 9.59}, {"cod": 468, "desc": "CASTANHA CAJU SALGAD", "dept": "GRANEL", "venda_hoje": 60.66, "venda_baseline": 51.32, "delta_rs": 9.34}, {"cod": 6481, "desc": "EXT ELEFANTE POT 300", "dept": "MERCEARIA", "venda_hoje": 0.0, "venda_baseline": 9.22, "delta_rs": -9.22}, {"cod": 5497, "desc": "AGUA MIN INDAIA S GA", "dept": "BEBIDAS", "venda_hoje": 14.78, "venda_baseline": 5.72, "delta_rs": 9.06}, {"cod": 4470, "desc": "BANANINHA PARAIB S A", "dept": "MERCEARIA", "venda_hoje": 0.0, "venda_baseline": 8.99, "delta_rs": -8.99}, {"cod": 3581, "desc": "LEITE PO ITAMBE INT", "dept": "MERCEARIA", "venda_hoje": 0.0, "venda_baseline": 8.97, "delta_rs": -8.97}, {"cod": 50633, "desc": "LEITE LIQ BETANIA INT 1LT", "dept": "MERCEARIA", "venda_hoje": 8.79, "venda_baseline": 17.58, "delta_rs": -8.79}, {"cod": 2475, "desc": "SCHWEPPES CITRUS LT", "dept": "BEBIDAS", "venda_hoje": 0.0, "venda_baseline": 8.73, "delta_rs": -8.73}, {"cod": 202, "desc": "ALFACE CRESPA UN", "dept": "HORTI_HORTALICAS", "venda_hoje": 14.36, "venda_baseline": 5.99, "delta_rs": 8.38}, {"cod": 159, "desc": "MIX ALFACE CEN BETER", "dept": "HORTI_HORTALICAS", "venda_hoje": 0.0, "venda_baseline": 8.29, "delta_rs": -8.29}, {"cod": 3558, "desc": "CREME RICOTA TIR LIG", "dept": "FRIOS_LATICINIOS", "venda_hoje": 0.0, "venda_baseline": 8.25, "delta_rs": -8.25}, {"cod": 528, "desc": "ALFACE ROXA SUPREMA", "dept": "HORTI_HORTALICAS", "venda_hoje": 0.0, "venda_baseline": 7.88, "delta_rs": -7.88}, {"cod": 51706, "desc": "CHOC SNICKERS 2B 70G", "dept": "MERCEARIA", "venda_hoje": 0.0, "venda_baseline": 7.49, "delta_rs": -7.49}, {"cod": 3773, "desc": "TODDYNHO LEVI 200ML", "dept": "MERCEARIA", "venda_hoje": 13.16, "venda_baseline": 5.76, "delta_rs": 7.4}, {"cod": 454, "desc": "MILHO TORRADO MOSTAR", "dept": "GRANEL", "venda_hoje": 19.12, "venda_baseline": 11.75, "delta_rs": 7.36}, {"cod": 51690, "desc": "MASSA LASANHA DONA BENTA OVOS", "dept": "MERCEARIA", "venda_hoje": 0.0, "venda_baseline": 7.34, "delta_rs": -7.34}, {"cod": 527, "desc": "ALFACE LISA SUPREMA", "dept": "HORTI_HORTALICAS", "venda_hoje": 5.29, "venda_baseline": 12.49, "delta_rs": -7.2}, {"cod": 2378, "desc": "GATORADE TANGERINA 5", "dept": "BEBIDAS", "venda_hoje": 13.98, "venda_baseline": 6.99, "delta_rs": 6.99}, {"cod": 6486, "desc": "MILHO VERDE QUERO SC", "dept": "MERCEARIA", "venda_hoje": 0.0, "venda_baseline": 6.92, "delta_rs": -6.92}, {"cod": 2473, "desc": "REFRIG FANTA LAR C L", "dept": "BEBIDAS", "venda_hoje": 0.0, "venda_baseline": 6.78, "delta_rs": -6.78}, {"cod": 232, "desc": "ALFACE CRESPA HIDROP", "dept": "HORTI_HORTALICAS", "venda_hoje": 0.0, "venda_baseline": 6.61, "delta_rs": -6.61}, {"cod": 767, "desc": "SACOLA RECICLAVEL M", "dept": "BAZAR_HIG_LIMP", "venda_hoje": 26.74, "venda_baseline": 20.48, "delta_rs": 6.26}, {"cod": 3487, "desc": "BISC NESFIT CAC CER", "dept": "MERCEARIA", "venda_hoje": 0.0, "venda_baseline": 5.99, "delta_rs": -5.99}, {"cod": 2950, "desc": "FILEZINHO FGO SEARA", "dept": "CARNES_AVES_PESCADOS", "venda_hoje": 23.9, "venda_baseline": 17.92, "delta_rs": 5.98}, {"cod": 5582, "desc": "ENERG MONSTER ULTRA", "dept": "BEBIDAS", "venda_hoje": 0.0, "venda_baseline": 5.97, "delta_rs": -5.97}, {"cod": 2261, "desc": "CHOC BATON AO LEITE", "dept": "MERCEARIA", "venda_hoje": 7.17, "venda_baseline": 13.06, "delta_rs": -5.89}, {"cod": 4990, "desc": "NUGGETS FGO CROC SAD", "dept": "CONGELADOS", "venda_hoje": 0.0, "venda_baseline": 5.77, "delta_rs": -5.77}, {"cod": 5675, "desc": "MAIONESE HEINZ 390G", "dept": "MERCEARIA", "venda_hoje": 22.9, "venda_baseline": 28.62, "delta_rs": -5.73}, {"cod": 57, "desc": "MELANCIA KG", "dept": "HORTI_FRUTAS", "venda_hoje": 18.02, "venda_baseline": 23.7, "delta_rs": -5.68}, {"cod": 2194, "desc": "CHOC NUTELLA READY F", "dept": "MERCEARIA", "venda_hoje": 0.0, "venda_baseline": 5.62, "delta_rs": -5.62}, {"cod": 50759, "desc": "GUARAMIX PET 500ML", "dept": "BEBIDAS", "venda_hoje": 0.0, "venda_baseline": 5.59, "delta_rs": -5.59}, {"cod": 50092, "desc": "REFRIG PEPSI ZERO 350ML", "dept": "BEBIDAS", "venda_hoje": 0.0, "venda_baseline": 5.41, "delta_rs": -5.41}, {"cod": 15, "desc": "BANANA PRATA KG", "dept": "HORTI_FRUTAS", "venda_hoje": 180.13, "venda_baseline": 174.86, "delta_rs": 5.27}, {"cod": 2483, "desc": "AGUA MIN CRYSTAL S G", "dept": "BEBIDAS", "venda_hoje": 0.0, "venda_baseline": 5.15, "delta_rs": -5.15}, {"cod": 2352, "desc": "SHAKE VC WHEY14 CHOC", "dept": "FRIOS_LATICINIOS", "venda_hoje": 28.77, "venda_baseline": 33.71, "delta_rs": -4.94}, {"cod": 51722, "desc": "BARRA CHOCOLATE SNICKERS 40G", "dept": "MERCEARIA", "venda_hoje": 12.78, "venda_baseline": 7.99, "delta_rs": 4.79}, {"cod": 513, "desc": "BATATA APERITIVO KG", "dept": "HORTI_LEG_GRANJEIROS", "venda_hoje": 10.43, "venda_baseline": 5.64, "delta_rs": 4.79}, {"cod": 3099, "desc": "POLENGUINHO TRAD 17G", "dept": "FRIOS_LATICINIOS", "venda_hoje": 3.58, "venda_baseline": 8.31, "delta_rs": -4.73}, {"cod": 4207, "desc": "PASTILHA GAROTO HORT", "dept": "MERCEARIA", "venda_hoje": 0.0, "venda_baseline": 4.72, "delta_rs": -4.72}, {"cod": 526, "desc": "ALFACE CRESPA SUPREM", "dept": "HORTI_HORTALICAS", "venda_hoje": 29.94, "venda_baseline": 25.23, "delta_rs": 4.71}, {"cod": 3391, "desc": "AGUA TON ANTARC DIET", "dept": "BEBIDAS", "venda_hoje": 0.0, "venda_baseline": 4.59, "delta_rs": -4.59}, {"cod": 98, "desc": "ABOBRINHA KG", "dept": "HORTI_LEG_GRANJEIROS", "venda_hoje": 18.94, "venda_baseline": 14.63, "delta_rs": 4.31}, {"cod": 231, "desc": "AGRIAO HIDROP UN", "dept": "HORTI_HORTALICAS", "venda_hoje": 0.0, "venda_baseline": 4.29, "delta_rs": -4.29}, {"cod": 535, "desc": "COUVE HIG SUPREMA 1", "dept": "HORTI_HORTALICAS", "venda_hoje": 15.87, "venda_baseline": 11.61, "delta_rs": 4.26}, {"cod": 573, "desc": "ESCOND BATATA DOCE FGO GRAN KG", "dept": "GRAN_MESA", "venda_hoje": 63.18, "venda_baseline": 58.95, "delta_rs": 4.23}, {"cod": 539, "desc": "HORTELA SUPREMA 100G", "dept": "HORTI_HORTALICAS", "venda_hoje": 3.29, "venda_baseline": 7.4, "delta_rs": -4.11}, {"cod": 2334, "desc": "ESPAG ARROZ URBANO 5", "dept": "MERCEARIA", "venda_hoje": 7.99, "venda_baseline": 11.98, "delta_rs": -3.99}, {"cod": 168, "desc": "MIX FOLHAS ALF RUC N", "dept": "HORTI_HORTALICAS", "venda_hoje": 15.79, "venda_baseline": 19.74, "delta_rs": -3.95}, {"cod": 3291, "desc": "BATATA DOCE CHIPS OR", "dept": "GRANEL", "venda_hoje": 17.99, "venda_baseline": 21.81, "delta_rs": -3.82}, {"cod": 5908, "desc": "GOMA P FRESH MINT 8", "dept": "MERCEARIA", "venda_hoje": 0.0, "venda_baseline": 3.71, "delta_rs": -3.71}, {"cod": 2405, "desc": "LEITE LIQ DESN LEITI", "dept": "MERCEARIA", "venda_hoje": 10.63, "venda_baseline": 7.19, "delta_rs": 3.44}, {"cod": 215, "desc": "COUVE FOLHA UND", "dept": "HORTI_HORTALICAS", "venda_hoje": 0.0, "venda_baseline": 2.99, "delta_rs": -2.99}, {"cod": 2721, "desc": "FOLHA DE LOURO KITAN", "dept": "MERCEARIA", "venda_hoje": 0.0, "venda_baseline": 2.84, "delta_rs": -2.84}, {"cod": 407, "desc": "BETERRABA TIRA PCS KG", "dept": "GRAN_MESA", "venda_hoje": 7.83, "venda_baseline": 5.53, "delta_rs": 2.3}, {"cod": 204, "desc": "ALFACE ROXA UN", "dept": "HORTI_HORTALICAS", "venda_hoje": 13.64, "venda_baseline": 11.37, "delta_rs": 2.27}, {"cod": 4485, "desc": "CHOC TWIX ORIGINAL 8", "dept": "MERCEARIA", "venda_hoje": 8.99, "venda_baseline": 6.74, "delta_rs": 2.25}, {"cod": 227, "desc": "RUCULA UND", "dept": "HORTI_HORTALICAS", "venda_hoje": 10.77, "venda_baseline": 8.78, "delta_rs": 1.99}, {"cod": 222, "desc": "MANJERICAO UND", "dept": "HORTI_HORTALICAS", "venda_hoje": 15.34, "venda_baseline": 13.43, "delta_rs": 1.91}, {"cod": 3553, "desc": "QJ PAR RALADO TIROLE", "dept": "FRIOS_LATICINIOS", "venda_hoje": 15.57, "venda_baseline": 17.29, "delta_rs": -1.72}, {"cod": 50644, "desc": "MILHO VERDE FUGINI SCH 170G", "dept": "MERCEARIA", "venda_hoje": 4.79, "venda_baseline": 6.36, "delta_rs": -1.57}, {"cod": 5601, "desc": "BOMB SONHO VALSA 20G", "dept": "MERCEARIA", "venda_hoje": 0.0, "venda_baseline": 1.49, "delta_rs": -1.49}, {"cod": 409, "desc": "CENOURA GRAN MESA KG", "dept": "GRAN_MESA", "venda_hoje": 10.69, "venda_baseline": 12.07, "delta_rs": -1.38}, {"cod": 126, "desc": "PEPINO KG", "dept": "HORTI_LEG_GRANJEIROS", "venda_hoje": 7.1, "venda_baseline": 5.72, "delta_rs": 1.38}, {"cod": 2865, "desc": "COENTRO SUPREMA 100G", "dept": "HORTI_HORTALICAS", "venda_hoje": 15.16, "venda_baseline": 16.51, "delta_rs": -1.35}, {"cod": 127, "desc": "PEPINO JAPONES KG", "dept": "HORTI_LEG_GRANJEIROS", "venda_hoje": 4.29, "venda_baseline": 3.59, "delta_rs": 0.7}, {"cod": 4481, "desc": "PACOQUITA SANTA H 18", "dept": "MERCEARIA", "venda_hoje": 5.16, "venda_baseline": 4.58, "delta_rs": 0.58}, {"cod": 4213, "desc": "CALDO MAGGI GALINHA", "dept": "MERCEARIA", "venda_hoje": 7.58, "venda_baseline": 7.42, "delta_rs": 0.16}, {"cod": 52, "desc": "MANGA PALMER KG", "dept": "HORTI_FRUTAS", "venda_hoje": 14.74, "venda_baseline": 14.88, "delta_rs": -0.14}, {"cod": 2867, "desc": "AGUA COCO 500ML", "dept": "GRAN_MESA", "venda_hoje": 34.15, "venda_baseline": 34.19, "delta_rs": -0.04}, {"cod": 50235, "desc": "GOMA P FRESH SPEARMINT", "dept": "MERCEARIA", "venda_hoje": 3.29, "venda_baseline": 3.29, "delta_rs": 0.0}, {"cod": 51016, "desc": "GUIOZA SUINA HEIKO 320G", "dept": "CONGELADOS", "venda_hoje": 24.9, "venda_baseline": 24.9, "delta_rs": 0.0}, {"cod": 2748, "desc": "SNACK KALASSI RC ORI", "dept": "MERCEARIA", "venda_hoje": 18.79, "venda_baseline": 18.79, "delta_rs": 0.0}, {"cod": 2846, "desc": "OLEO SOYA SOJA 900ML", "dept": "MERCEARIA", "venda_hoje": 11.49, "venda_baseline": 11.49, "delta_rs": 0.0}]; window.__TORNADO_TOPN__ = 10; window.__TORNADO_TOPN_DEPT__ = 5;</script>
+
+<div style="padding: 16px;">
+  <button onclick="shareWhatsapp()" class="share-btn">📱 Compartilhar resumo no WhatsApp</button>
+</div>
+
+<div class="footer">
+  Painel de Guerra Gran Hortifruti — motor v7 (MAPE 11%) · render v11 (dropdown + cup1 baseline + tornados)<br>
+  Atualizado em 31/12/2026 às 15:06
+</div>
+
+</div>
+
+<script>
+function shareWhatsapp() {
+  const txt = `🎯 *PAINEL DE GUERRA GRAN* — Quinta, 31 de Dezembro de 2026\n\n` +
+              `💰 Venda: *R$ 17.036* (de R$ 9.390 esperado)\n` +
+              `🎯 Alvo do dia: R$ 17.755\n` +
+              `📊 Quinta passada até as 15h: R$ 17.694 (-4%)\n\n` +
+              `EQUIPE NOTA 10! Vamos manter!`;
+  window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+}
+
+// === v11: Ritmo intra-dia com dropdown 4 KPIs ===
+const SERIES = {"faturamento": {"real": [231.0, 869.0, 1496.0, 2392.0, 4077.0, 7073.0, 8551.0, 16685.0, 17036.0, null, null, null, null, null, null, null], "baseline": [273.0, 1117.0, 2026.0, 2978.0, 4070.0, 5543.0, 7242.0, 8384.0, 9390.0, 10312.0, 11601.0, 13446.0, 15399.0, 16745.0, 17567.0, 17755.0], "label_real": "Real acumulado", "label_baseline": "Alvo (motor v7)", "tooltip_prefix": "R$ ", "tooltip_format": "rs", "y_format": "rs"}, "ticket_medio": {"real": [28.88, 43.44, 35.61, 40.55, 49.72, 61.51, 60.22, 94.26, 88.27, null, null, null, null, null, null, null], "baseline": [25.61, 34.09, 36.04, 41.38, 42.45, 55.96, 57.45, 62.36, 61.52, 61.52, 61.52, 61.52, 61.52, 61.52, 61.52, 61.52], "label_real": "Ticket M\u00e9dio real", "label_baseline": "Baseline L4W quinta", "tooltip_prefix": "R$ ", "tooltip_format": "rs2", "y_format": "rs2"}, "n_cupons": {"real": [8, 20, 42, 59, 82, 115, 142, 177, 193, null, null, null, null, null, null, null], "baseline": [8.0, 29.0, 55.0, 78.0, 104.0, 129.0, 166.0, 188.0, 206.0, 206.0, 206.0, 206.0, 206.0, 206.0, 206.0, 206.0], "label_real": "Cupons real", "label_baseline": "Baseline L4W quinta", "tooltip_prefix": "", "tooltip_format": "int", "y_format": "int"}, "itens_cupom": {"real": [3.88, 4.5, 3.98, 4.34, 4.83, 5.17, 4.88, 5.23, 4.97, null, null, null, null, null, null, null], "baseline": [2.78, 3.22, 3.46, 3.97, 4.04, 4.37, 4.34, 4.37, 4.36, 4.36, 4.36, 4.36, 4.36, 4.36, 4.36, 4.36], "label_real": "Itens/Cupom real", "label_baseline": "Baseline L4W quinta", "tooltip_prefix": "", "tooltip_format": "dec2", "y_format": "dec2"}};
+const CHART_LABELS = ["06h", "07h", "08h", "09h", "10h", "11h", "12h", "13h", "14h", "15h", "16h", "17h", "18h", "19h", "20h", "21h"];
+
+function fmtTooltip(val, fmt) {
+  if (fmt === 'rs')   return 'R$ ' + Math.round(val).toLocaleString('pt-BR');
+  if (fmt === 'rs2')  return 'R$ ' + val.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  if (fmt === 'int')  return Math.round(val).toLocaleString('pt-BR');
+  if (fmt === 'dec2') return val.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  return val;
+}
+function fmtYTick(val, fmt) {
+  if (fmt === 'rs')   return 'R$ ' + (val >= 1000 ? (val/1000).toFixed(0) + 'k' : val);
+  if (fmt === 'rs2')  return 'R$ ' + val.toFixed(2);
+  if (fmt === 'int')  return Math.round(val);
+  if (fmt === 'dec2') return val.toFixed(2);
+  return val;
+}
+
+const ctxRitmo = document.getElementById('chartRitmo').getContext('2d');
+let chartRitmoInstance = null;
+
+function renderRitmo(kpiKey) {
+  const s = SERIES[kpiKey];
+  document.getElementById('legendaReal').textContent = s.label_real;
+  document.getElementById('legendaBaseline').textContent = s.label_baseline;
+  if (chartRitmoInstance) chartRitmoInstance.destroy();
+  chartRitmoInstance = new Chart(ctxRitmo, {
+    type: 'line',
+    data: {
+      labels: CHART_LABELS,
+      datasets: [
+        {
+          label: s.label_baseline, data: s.baseline,
+          borderColor: '#8b8f86', backgroundColor: 'rgba(139, 143, 134, 0.15)',
+          borderDash: [6, 4], fill: true, tension: 0.35, pointRadius: 0, borderWidth: 2,
+        },
+        {
+          label: s.label_real, data: s.real,
+          borderColor: '#1e4d2b', backgroundColor: 'rgba(30, 77, 43, 0.05)',
+          fill: false, tension: 0.35, pointRadius: 4, pointHoverRadius: 7,
+          pointBackgroundColor: '#1e4d2b', borderWidth: 3,
+        },
+      ],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: 'rgba(30, 77, 43, 0.95)', titleFont: { size: 13 },
+          bodyFont: { size: 13, weight: 'bold' }, padding: 10,
+          callbacks: { label: function(c) { return c.dataset.label + ': ' + fmtTooltip(c.parsed.y, s.tooltip_format); } }
+        }
+      },
+      scales: {
+        y: { beginAtZero: true,
+              ticks: { callback: function(v) { return fmtYTick(v, s.y_format); }, font: { size: 11 } },
+              grid: { color: '#e7f0e9' } },
+        x: { ticks: { font: { size: 10 }, maxRotation: 0 }, grid: { display: false } }
+      }
+    }
+  });
+}
+renderRitmo('faturamento');
+document.getElementById('ritmoKpiSelect').addEventListener('change', function(e) {
+  renderRitmo(e.target.value);
+});
+
+/* === v12: filtro de departamento no Tornado (client-side) === */
+(function() {
+  var sel = document.getElementById('tornadoDeptSelect');
+  if (!sel || !window.__TORNADO_UNIVERSO__) return;
+  var UNIVERSO = window.__TORNADO_UNIVERSO__;
+  var TOPN = window.__TORNADO_TOPN__ || 10;
+  var TOPN_DEPT = window.__TORNADO_TOPN_DEPT__ || 5;
+
+  function fmtBr(x) {
+    return Math.round(x).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+  function rowHtml(item, maxAbs, kind) {
+    var delta = item.delta_rs;
+    var pctBar = maxAbs > 0 ? Math.min(100, (Math.abs(delta) / maxAbs) * 100) : 0;
+    var cor = kind === 'win' ? 'green' : 'red';
+    var sign = delta > 0 ? '+' : '−';
+    return '<div class="tornado-row">'
+      + '<div class="tornado-desc">' + item.desc + '</div>'
+      + '<div class="tornado-cod">cód ' + item.cod + '</div>'
+      + '<div class="tornado-bar-wrap"><div class="tornado-bar tornado-bar-' + cor + '" style="width:' + pctBar.toFixed(1) + '%"></div></div>'
+      + '<div class="tornado-vals"><span class="tornado-hoje">hoje R$ ' + fmtBr(item.venda_hoje) + '</span>'
+      + '<span class="tornado-base">base R$ ' + fmtBr(item.venda_baseline) + '</span></div>'
+      + '<div class="tornado-delta tornado-delta-' + cor + '">' + sign + 'R$ ' + fmtBr(Math.abs(delta)) + '</div>'
+      + '</div>';
+  }
+  function aplicar(dept) {
+    var ehLoja = (dept === '__ALL__');
+    var n = ehLoja ? TOPN : TOPN_DEPT;
+    var base = ehLoja ? UNIVERSO : UNIVERSO.filter(function(r) { return r.dept === dept; });
+    var perd = base.filter(function(r) { return r.delta_rs < 0; })
+                   .sort(function(a, b) { return a.delta_rs - b.delta_rs; }).slice(0, n);
+    var camp = base.filter(function(r) { return r.delta_rs > 0; })
+                   .sort(function(a, b) { return b.delta_rs - a.delta_rs; }).slice(0, n);
+    var maxAbs = 0;
+    camp.forEach(function(c) { if (c.delta_rs > maxAbs) maxAbs = c.delta_rs; });
+    perd.forEach(function(p) { if (Math.abs(p.delta_rs) > maxAbs) maxAbs = Math.abs(p.delta_rs); });
+    document.getElementById('tornadoLoss').innerHTML = perd.length
+      ? perd.map(function(p) { return rowHtml(p, maxAbs, 'loss'); }).join('')
+      : '<p class="tornado-empty">Sem perdedores significativos.</p>';
+    document.getElementById('tornadoWin').innerHTML = camp.length
+      ? camp.map(function(c) { return rowHtml(c, maxAbs, 'win'); }).join('')
+      : '<p class="tornado-empty">Sem campeões significativos.</p>';
+    document.getElementById('tornadoLossTitle').textContent = 'Top ' + perd.length + ' Perdedores';
+    document.getElementById('tornadoWinTitle').textContent = 'Top ' + camp.length + ' Campeões';
+  }
+  sel.addEventListener('change', function(e) { aplicar(e.target.value); });
+})();
+</script>
+
+</body>
+</html>
